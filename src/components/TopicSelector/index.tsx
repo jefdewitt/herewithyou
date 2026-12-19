@@ -22,7 +22,7 @@ export function TopicSelector({ onSelect, title }: TopicSelectorProps) {
             <button
               key={topic}
               type="button"
-              className="hwy-button hwy-button--topic"
+              className={`hwy-button hwy-button--topic hwy-button--topic-${topic}`}
               onClick={() => onSelect(topic)}
             >
               {getTopicLabel(topic)}

@@ -1,23 +1,29 @@
 :root {
   color-scheme: light;
 
-  --hwy-bg: #f3ece0;
-  --hwy-paper: #fbf7ef;
-  --hwy-paper-edge: #e6dccb;
-  --hwy-ink: #2b2520;
-  --hwy-ink-soft: #5e5248;
-  --hwy-ink-faint: #6f6257;
-  --hwy-accent: #8c3f24;
-  --hwy-accent-hover: #73321b;
-  --hwy-on-accent: #fbf7ef;
-  --hwy-focus: #8c3f24;
+  /* Palette: linen, paper, terracotta, sage, ink. Everything else is a shade of these. */
+  --hwy-bg: #efe8db;
+  --hwy-paper: #fffcf4;
+  --hwy-accent: #913f29;
+  --hwy-sage: #68765e;
+  --hwy-ink: #342e28;
+
+  --hwy-paper-edge: #ddd3c0;
+  --hwy-paper-fold: #e4dcc8;
+  --hwy-ink-soft: #5c5349;
+  --hwy-ink-faint: #6b6256;
+  --hwy-accent-hover: #783220;
+  /* Plain sage is too light for small text on linen. */
+  --hwy-sage-text: #55624c;
+  --hwy-on-accent: #fffcf4;
+  --hwy-focus: #913f29;
   --hwy-error: #9b2c1f;
-  --hwy-rule: #d9cdb9;
+  --hwy-rule: #cfc3ad;
 
   --hwy-serif: var(--font-newsreader), 'Iowan Old Style', Georgia, 'Times New Roman', serif;
   --hwy-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 
-  --hwy-measure: 34rem;
+  --hwy-measure: 42rem;
   --hwy-radius: 4px;
 }
 
@@ -38,7 +44,7 @@ body.hwy {
   background-color: var(--hwy-bg);
   /* A faint paper grain, kept subtle so text contrast is unaffected. */
   background-image:
-    radial-gradient(ellipse at 50% 0%, rgb(255 250 240 / 0.7), transparent 60%),
+    radial-gradient(ellipse at 30% 0%, rgb(255 252 244 / 0.6), transparent 60%),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.28 0 0 0 0 0.2 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   color: var(--hwy-ink);
   font-family: var(--hwy-serif);
@@ -84,6 +90,42 @@ body.hwy {
   inset-block-start: 1rem;
 }
 
+/* Header */
+
+.hwy-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 58rem;
+  margin-inline: auto;
+  padding-block: 1.5rem 0;
+}
+
+.hwy-header p {
+  margin: 0;
+}
+
+.hwy-header__tagline {
+  font-size: 1.125rem;
+  line-height: 1.3;
+}
+
+.hwy-header__purpose {
+  display: none;
+  max-width: 19rem;
+  margin-block-start: 0.25rem;
+  font-family: var(--hwy-sans);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--hwy-ink-soft);
+}
+
+/* On phones the full explanation is only on the home page, so notes stay near the top elsewhere. */
+.hwy-page:has(.hwy-home) .hwy-header__purpose {
+  display: block;
+}
+
 /* Layout */
 
 .hwy-page {
@@ -127,20 +169,34 @@ body.hwy {
 
 /* Type */
 
-.hwy-wordmark {
-  display: inline-block;
-  margin: 0 0 2.5rem;
-  font-family: var(--hwy-serif);
+.hwy .hwy-wordmark {
+  position: relative;
+  align-self: flex-start;
+  padding-block: 0.25rem 0.625rem;
   font-style: italic;
-  font-size: 1.0625rem;
-  letter-spacing: 0.01em;
-  color: var(--hwy-ink-soft);
+  font-size: clamp(2rem, 8vw, 2.625rem);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--hwy-ink);
   text-decoration: none;
-  padding-block: 0.5rem;
 }
 
-a.hwy-wordmark:hover {
-  color: var(--hwy-ink);
+.hwy-wordmark__stroke {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: 0;
+  width: 76%;
+  height: 0.5rem;
+  overflow: visible;
+  stroke: var(--hwy-accent);
+  stroke-linecap: round;
+  stroke-width: 2;
+  opacity: 0.75;
+  transition: width 300ms ease;
+}
+
+.hwy-wordmark:hover .hwy-wordmark__stroke {
+  width: 100%;
 }
 
 .hwy-display {
@@ -244,17 +300,54 @@ a.hwy-wordmark:hover {
 }
 
 .hwy-letter {
+  --hwy-fold: 2.25rem;
+
   position: relative;
+  isolation: isolate;
+  padding: 2rem 1.5rem 1.75rem;
+  rotate: -0.4deg;
+  animation: hwy-letter-in 800ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* The shadow sits on the wrapper because the paper is clipped to make room for the fold. */
+.hwy-letter__sheet {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  filter: drop-shadow(0 1px 1px rgb(52 46 40 / 0.14)) drop-shadow(0 14px 18px rgb(52 46 40 / 0.14));
+}
+
+.hwy-letter__sheet::before {
+  content: '';
+  position: absolute;
+  inset: 0;
   background-color: var(--hwy-paper);
-  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.5), transparent 30%);
-  border: 1px solid var(--hwy-paper-edge);
-  border-radius: 2px;
-  padding: 2.25rem 1.5rem 2.5rem;
-  box-shadow:
-    0 1px 1px rgb(60 40 20 / 0.04),
-    0 8px 24px -12px rgb(60 40 20 / 0.18),
-    0 24px 48px -32px rgb(60 40 20 / 0.2);
-  animation: hwy-letter-in 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  background-image:
+    linear-gradient(155deg, rgb(255 255 255 / 0.7), transparent 45%, rgb(221 211 192 / 0.35)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.04 0.5' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.37 0 0 0 0 0.26 0 0 0 0.16 -0.02'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - var(--hwy-fold)),
+    calc(100% - var(--hwy-fold)) 100%,
+    0 100%
+  );
+}
+
+.hwy-letter__sheet::after {
+  content: '';
+  position: absolute;
+  inset-block-end: 0;
+  right: 0;
+  width: var(--hwy-fold);
+  height: var(--hwy-fold);
+  background: linear-gradient(
+    135deg,
+    var(--hwy-paper) 0%,
+    var(--hwy-paper-fold) 42%,
+    var(--hwy-rule) 50%
+  );
+  clip-path: polygon(0 100%, 18% 12%, 100% 0);
 }
 
 .hwy-letter:focus {
@@ -264,6 +357,13 @@ a.hwy-wordmark:hover {
 .hwy-letter:focus-visible {
   outline: 2px solid var(--hwy-focus);
   outline-offset: 4px;
+}
+
+.hwy-letter__salutation {
+  margin: 0 0 1.25rem;
+  font-size: 1.25rem;
+  font-style: italic;
+  color: var(--hwy-accent);
 }
 
 .hwy-letter__body {
@@ -283,8 +383,29 @@ a.hwy-wordmark:hover {
   margin-block-end: 0;
 }
 
+.hwy-letter__close {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-block-start: 1.25rem;
+  padding-inline-end: 1.5rem;
+}
+
+.hwy-letter__heart {
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin-inline-start: auto;
+  stroke: var(--hwy-accent);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.75;
+  rotate: 4deg;
+}
+
 .hwy-letter__signature {
-  margin-block: 1.5rem 0;
+  margin: 0;
   font-size: 1.125rem;
   font-style: italic;
   color: var(--hwy-ink-soft);
@@ -300,7 +421,7 @@ a.hwy-wordmark:hover {
 @keyframes hwy-letter-in {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(18px) rotate(1.2deg);
   }
 
   to {
@@ -320,19 +441,27 @@ a.hwy-wordmark:hover {
   background: var(--hwy-paper);
   border: 1px solid var(--hwy-paper-edge);
   border-radius: 2px;
-  box-shadow: 0 8px 24px -16px rgb(60 40 20 / 0.2);
+  box-shadow: 0 10px 24px -14px rgb(52 46 40 / 0.25);
   transition: border-color 160ms ease;
 }
 
 .hwy-paper-field:focus-within {
-  border-color: var(--hwy-ink-faint);
+  border-color: var(--hwy-sage);
+  box-shadow:
+    0 0 0 1px var(--hwy-sage),
+    0 10px 24px -14px rgb(52 46 40 / 0.25);
+}
+
+.hwy-paper-field .hwy-letter__salutation {
+  margin: 0;
+  padding: 1.5rem 1.25rem 0;
 }
 
 .hwy-textarea {
   display: block;
   width: 100%;
   min-height: 18rem;
-  padding: 1.5rem 1.25rem;
+  padding: 0.75rem 1.25rem 1.5rem;
   border: 0;
   background: transparent;
   color: var(--hwy-ink);
@@ -439,7 +568,7 @@ a.hwy-wordmark:hover {
 
 .hwy-topic-buttons {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: repeat(2, 1fr);
   gap: 0.75rem;
 }
 
@@ -456,8 +585,32 @@ a.hwy-wordmark:hover {
 }
 
 .hwy-button--topic:hover {
-  border-color: var(--hwy-ink-faint);
+  border-color: var(--hwy-sage);
   background-color: var(--hwy-paper);
+}
+
+.hwy-button--topic-sobriety,
+.hwy-button--topic-anything {
+  grid-column: 1 / -1;
+}
+
+.hwy-button--topic-sobriety {
+  min-height: 4.25rem;
+  background: var(--hwy-sage);
+  border-color: var(--hwy-sage);
+  color: var(--hwy-on-accent);
+  font-size: 1.0625rem;
+}
+
+.hwy-button--topic-sobriety:hover {
+  background: var(--hwy-sage-text);
+  border-color: var(--hwy-sage-text);
+}
+
+.hwy-button--topic-anything {
+  background: transparent;
+  border-style: dashed;
+  border-color: var(--hwy-rule);
 }
 
 .hwy-button--topic:active {
@@ -469,8 +622,8 @@ a.hwy-wordmark:hover {
 /* Note context */
 
 .hwy-note-context {
-  margin-block-end: 1rem;
-  font-size: 0.9375rem;
+  margin-block: 1.5rem 0;
+  font-size: 1.0625rem;
   color: var(--hwy-ink-soft);
   font-style: italic;
 }
@@ -516,6 +669,17 @@ a.hwy-wordmark:hover {
 /* Wider screens: same quiet column, more air. */
 
 @media (min-width: 640px) {
+  .hwy-header {
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 2rem;
+    padding-block-start: 2.25rem;
+  }
+
+  .hwy-header__purpose {
+    display: block;
+  }
+
   .hwy-main {
     padding-block: 3.5rem 3rem;
   }
@@ -531,15 +695,22 @@ a.hwy-wordmark:hover {
   }
 
   .hwy-letter {
-    padding: 3.25rem 3.25rem 3.5rem;
+    --hwy-fold: 2.75rem;
+
+    padding: 2.75rem 3rem 2.25rem;
+    rotate: -0.6deg;
   }
 
   .hwy-letter__body {
-    font-size: 1.3125rem;
+    font-size: 1.4375rem;
   }
 
   .hwy-textarea {
-    padding: 2rem 2rem;
+    padding: 0.75rem 2rem 2rem;
+  }
+
+  .hwy-paper-field .hwy-letter__salutation {
+    padding: 2rem 2rem 0;
   }
 }
 
@@ -549,6 +720,7 @@ a.hwy-wordmark:hover {
   }
 
   .hwy-button,
+  .hwy-wordmark__stroke,
   .hwy-paper-field {
     transition: none;
   }

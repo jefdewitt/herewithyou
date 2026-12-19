@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 
 import { ReceiveNote } from '@/components/ReceiveNote'
-import { Wordmark } from '@/components/Wordmark'
 import React from 'react'
 
 export const metadata: Metadata = {
@@ -11,7 +10,6 @@ export const metadata: Metadata = {
 export default function ReceivePage() {
   return (
     <>
-      <Wordmark />
       <ReceiveNote />
     </>
   )

@@ -47,7 +47,7 @@ The original seed notes were drafted by an LLM and it showed: tidy arcs, punchy 
 
 - [x] **Show signatures.** `Letter` now shows the signature under the note.
 - [ ] **Sobriety has a single seed note**, so "Read another note" shows the same note every time. Item 1 fixes this, but the empty state needs handling too (a topic with 0–1 notes).
-- [ ] **Homepage flash.** `HomeNoteDisplay` renders nothing until it mounts, so the layout jumps. Reserve the space or use the placeholder letter.
+- [x] **Homepage flash.** `HomeNoteDisplay` holds the note's place with a blank sheet until it loads.
 - [ ] **Topic list has no "back" option.** After you pick a topic in `/receive` or `/leave`, you can't change it without reloading.
 - [ ] **Topic types are loose.** `Note.topic` is `string`; it should be `TopicSlug`.
 - [x] **`ITERATION_1_CHANGES.md` has the wrong content.** Rewritten from the POC 1 commit.

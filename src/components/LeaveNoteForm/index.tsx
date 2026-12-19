@@ -1,6 +1,7 @@
 'use client'
 
 import { addNote, NOTE_MAX_LENGTH, validateNoteBody } from '@/notes/noteStore'
+import { LETTER_SALUTATION } from '@/components/Letter'
 import { TopicSelector } from '@/components/TopicSelector'
 import Link from 'next/link'
 import React, { useEffect, useId, useRef, useState } from 'react'
@@ -82,6 +83,7 @@ export function LeaveNoteForm() {
           Your note
         </label>
         <div className="hwy-paper-field">
+          <p className="hwy-letter__salutation">{LETTER_SALUTATION}</p>
           <textarea
             aria-describedby={`${promptId} ${countId}${error ? ` ${errorId}` : ''}`}
             aria-invalid={error ? true : undefined}
@@ -94,7 +96,7 @@ export function LeaveNoteForm() {
                 setError(null)
               }
             }}
-            placeholder="Hey stranger,"
+            placeholder="Start anywhere…"
             rows={10}
             value={body}
           />

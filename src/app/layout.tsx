@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 
+import { SiteHeader } from '@/components/SiteHeader'
 import { Newsreader } from 'next/font/google'
 import Link from 'next/link'
 import React from 'react'
@@ -19,7 +20,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#f3ece0',
+  themeColor: '#efe8db',
 }
 
 export default function HereWithYouLayout({ children }: { children: React.ReactNode }) {
@@ -30,6 +31,7 @@ export default function HereWithYouLayout({ children }: { children: React.ReactN
           Skip to content
         </a>
         <div className="hwy-page">
+          <SiteHeader />
           <main className="hwy-main" id="main">
             {children}
           </main>

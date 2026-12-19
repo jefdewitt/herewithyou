@@ -1,4 +1,3 @@
-import { Wordmark } from '@/components/Wordmark'
 import { HomeNoteDisplay } from '@/components/HomeNoteDisplay'
 import Link from 'next/link'
 import React from 'react'
@@ -6,11 +5,9 @@ import React from 'react'
 export default function HomePage() {
   return (
     <div className="hwy-home">
-      <Wordmark isLink={false} />
       <h1 className="hwy-display">A stranger left this for you.</h1>
       <p className="hwy-lede">
-        Sometimes a few words from someone who’s been there can make the world feel a little less
-        lonely.
+        Words from people who’ve been where you are: getting sober, grieving, starting over.
       </p>
       <HomeNoteDisplay />
       <div className="hwy-actions">

@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 
-import { Wordmark } from '@/components/Wordmark'
 import Link from 'next/link'
 import React from 'react'
 
@@ -11,7 +10,6 @@ export const metadata: Metadata = {
 export default function HelpPage() {
   return (
     <>
-      <Wordmark />
       <section className="hwy-help">
         <h1 className="hwy-heading">If you need help right now</h1>
         <p>
