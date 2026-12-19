@@ -108,7 +108,7 @@ export function LeaveNoteForm() {
             id={signatureId}
             className="hwy-input"
             value={signature}
-            onChange={(e) => setSignature(e.target.value.trim())}
+            onChange={(e) => setSignature(e.target.value)}
             placeholder="e.g., J. or Someone 8 years sober"
             maxLength={100}
           />

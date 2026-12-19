@@ -86,7 +86,7 @@ export function addNote({
     createdAt: new Date().toISOString(),
     source: 'local',
     topic,
-    signature: signature ? signature.trim() : undefined,
+    signature: signature?.trim() || undefined,
   }
 
   const localNotes = readJSON<Note[]>({ fallback: [], key: localNotesKey })
