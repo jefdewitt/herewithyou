@@ -619,10 +619,54 @@ body.hwy {
   border-color: var(--hwy-accent);
 }
 
-/* Note context */
+/* Under the letter */
+
+.hwy-letter-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+  margin-block-start: 1.5rem;
+}
+
+.hwy-send {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 1.25rem;
+}
+
+.hwy-send__button {
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--hwy-sage-text);
+  font-family: var(--hwy-sans);
+  font-size: 1rem;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--hwy-sage);
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.hwy-send__button:hover {
+  color: var(--hwy-ink);
+}
+
+.hwy-send__status {
+  flex-basis: 100%;
+  margin: 0;
+  font-family: var(--hwy-sans);
+  font-size: 0.875rem;
+  color: var(--hwy-ink-soft);
+}
+
 
 .hwy-note-context {
-  margin-block: 1.5rem 0;
+  margin: 0;
   font-size: 1.0625rem;
   color: var(--hwy-ink-soft);
   font-style: italic;

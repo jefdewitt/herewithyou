@@ -3,6 +3,7 @@
 import type { Note } from '@/notes/types'
 
 import { Letter, LetterPlaceholder } from '@/components/Letter'
+import { SendNote } from '@/components/SendNote'
 import { TopicSelector } from '@/components/TopicSelector'
 import { getNextNote } from '@/notes/noteStore'
 import Link from 'next/link'
@@ -72,7 +73,10 @@ export function ReceiveNote() {
                 ref={letterRef}
                 tabIndex={-1}
               />
-              <p className="hwy-note-context">Someone wanted you to have this.</p>
+              <div className="hwy-letter-footer">
+                <p className="hwy-note-context">Someone wanted you to have this.</p>
+                <SendNote key={note.id} note={note} />
+              </div>
             </>
           ) : (
             <LetterPlaceholder />
