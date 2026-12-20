@@ -12,7 +12,11 @@ export type TopicSlug = keyof typeof TOPICS
 
 export const TOPIC_ANYTHING = 'anything' as const
 
+/** For notes that don't fit a topic. Only offered when writing. */
+export const TOPIC_OTHER = 'other' as const
+
 export function getTopicLabel(slug: string): string {
   if (slug === TOPIC_ANYTHING) return 'Surprise me'
+  if (slug === TOPIC_OTHER) return 'Something else'
   return TOPICS[slug as TopicSlug]?.label ?? 'Unknown'
 }

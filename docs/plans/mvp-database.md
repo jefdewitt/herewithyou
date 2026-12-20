@@ -27,8 +27,8 @@ The SQL and access rules are in [`supabase/migrations`](../../supabase/migration
 
 ```
 supabase/migrations/…_notes.sql        the schema
-src/lib/supabase/{public,server,admin}.ts   one client per credential, server-only
-src/moderation/{rules,screen,types}.ts      screening, plus screen.test.ts
+src/lib/supabase/{public,intake,admin}.ts   one client per credential, server-only
+src/moderation/{rules,normalize,screen,types}.ts   screening, plus screen.test.ts
 src/notes/limits.ts                    every configurable length and rate limit
 src/notes/validateSubmission.ts        shared by the form and the endpoint
 src/notes/noteStore.ts                 now calls the endpoints

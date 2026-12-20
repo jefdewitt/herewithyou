@@ -5,16 +5,12 @@
  * so this file can later be swapped for a server-side database without touching the UI.
  */
 import type { Note } from './types'
+import type { Submission } from './validateSubmission'
 
 import { seedNotes } from './seedNotes'
 
-export const NOTE_MIN_LENGTH = 20
-export const NOTE_MAX_LENGTH = 1200
-export const AUTHOR_CONTEXT_MAX_LENGTH = 80
-
 const localNotesKey = 'hwy:local-notes'
 const recentlyShownKey = 'hwy:recently-shown'
-const linkPattern = /(https?:\/\/|www\.)\S+/i
 
 export function getAllNotes(): Note[] {
   return [...seedNotes, ...readJSON<Note[]>({ fallback: [], key: localNotesKey })]
@@ -43,48 +39,6 @@ export function getNextNote(topic: string | 'anything', currentNoteId?: string):
   return note
 }
 
-export type NoteValidationResult = { error: string; isValid: false } | { isValid: true }
-
-export function validateNoteBody({ body }: { body: string }): NoteValidationResult {
-  const trimmedBody = body.trim()
-
-  if (trimmedBody.length < NOTE_MIN_LENGTH) {
-    return {
-      error: `A few more words, please — at least ${NOTE_MIN_LENGTH} characters.`,
-      isValid: false,
-    }
-  }
-
-  if (trimmedBody.length > NOTE_MAX_LENGTH) {
-    return { error: `Please keep it under ${NOTE_MAX_LENGTH} characters.`, isValid: false }
-  }
-
-  if (linkPattern.test(trimmedBody)) {
-    return { error: 'Please leave out links. Just your words is enough.', isValid: false }
-  }
-
-  return { isValid: true }
-}
-
-export function validateAuthorContext({
-  authorContext,
-}: {
-  authorContext: string
-}): NoteValidationResult {
-  if (authorContext.trim().length > AUTHOR_CONTEXT_MAX_LENGTH) {
-    return {
-      error: `Please keep this under ${AUTHOR_CONTEXT_MAX_LENGTH} characters.`,
-      isValid: false,
-    }
-  }
-
-  if (linkPattern.test(authorContext)) {
-    return { error: 'Please leave out links here too.', isValid: false }
-  }
-
-  return { isValid: true }
-}
-
 /**
  * Saves a note so it can be received by the next reader.
  *
@@ -92,25 +46,11 @@ export function validateAuthorContext({
  * (automated screening plus human review) before any other person can receive them.
  * This prototype only stores notes in the writer's own browser and does basic client-side checks.
  */
-export function addNote({
-  authorContext = '',
-  body,
-  topic,
-}: {
-  authorContext?: string
-  body: string
-  topic: string
-}): Note {
-  for (const validation of [validateNoteBody({ body }), validateAuthorContext({ authorContext })]) {
-    if (!validation.isValid) {
-      throw new Error(validation.error)
-    }
-  }
-
+export function addNote({ authorContext, body, topic }: Submission): Note {
   const note: Note = {
     id: `local-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
-    authorContext: authorContext.trim() || undefined,
-    body: body.trim(),
+    authorContext: authorContext ?? undefined,
+    body,
     createdAt: new Date().toISOString(),
     source: 'local',
     topic,

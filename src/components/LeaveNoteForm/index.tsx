@@ -3,14 +3,10 @@
 import { HelpPrompt } from '@/components/HelpPrompt'
 import { LETTER_SALUTATION } from '@/components/Letter'
 import { TopicSelector } from '@/components/TopicSelector'
-import {
-  addNote,
-  AUTHOR_CONTEXT_MAX_LENGTH,
-  NOTE_MAX_LENGTH,
-  validateAuthorContext,
-  validateNoteBody,
-} from '@/notes/noteStore'
-import { TOPIC_ANYTHING } from '@/topics/config'
+import { AUTHOR_CONTEXT_MAX_LENGTH, NOTE_MAX_LENGTH } from '@/notes/limits'
+import { addNote } from '@/notes/noteStore'
+import { cleanText, countCharacters, validateSubmission } from '@/notes/validateSubmission'
+import { TOPIC_OTHER } from '@/topics/config'
 import Link from 'next/link'
 import React, { useEffect, useId, useRef, useState } from 'react'
 
@@ -31,7 +27,7 @@ export function LeaveNoteForm() {
   const contextHintId = useId()
   const contextErrorId = useId()
 
-  const characterCount = body.trim().length
+  const characterCount = countCharacters(cleanText(body))
   const isNearLimit = characterCount > NOTE_MAX_LENGTH * 0.9
 
   useEffect(() => {
@@ -43,18 +39,19 @@ export function LeaveNoteForm() {
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
 
-    const validation = validateNoteBody({ body })
+    const validation = validateSubmission({
+      authorContext,
+      body,
+      topic: selectedTopic ?? TOPIC_OTHER,
+    })
 
-    const contextValidation = validateAuthorContext({ authorContext })
-
-    setError(validation.isValid ? null : validation.error)
-    setContextError(contextValidation.isValid ? null : contextValidation.error)
-
-    if (!validation.isValid || !contextValidation.isValid) {
+    if (!validation.isValid) {
+      setError(validation.errors.body ?? null)
+      setContextError(validation.errors.authorContext ?? null)
       return
     }
 
-    addNote({ authorContext, body, topic: selectedTopic ?? TOPIC_ANYTHING })
+    addNote(validation.submission)
     setIsSubmitted(true)
   }
 
@@ -86,7 +83,7 @@ export function LeaveNoteForm() {
         </h1>
         <p className="hwy-lede">Choose something you could speak honestly about.</p>
         <TopicSelector
-          anythingLabel="Something else"
+          generalTopic={TOPIC_OTHER}
           labelledBy={topicPromptId}
           onSelect={setSelectedTopic}
         />
@@ -103,6 +100,7 @@ export function LeaveNoteForm() {
         You don&apos;t need to give advice or say something profound. Just leave a few honest words for
         someone going through something you&apos;ve been through.
       </p>
+      <p className="hwy-lede">Your own words, please. Rough is fine.</p>
       <p className="hwy-test-notice" id={testNoticeId}>
         This is a test version. What you write stays in this browser and isn’t sent to anyone.
       </p>
