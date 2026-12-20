@@ -10,9 +10,11 @@ import { seedNotes } from './seedNotes'
 
 export const NOTE_MIN_LENGTH = 20
 export const NOTE_MAX_LENGTH = 1200
+export const AUTHOR_CONTEXT_MAX_LENGTH = 80
 
 const localNotesKey = 'hwy:local-notes'
 const recentlyShownKey = 'hwy:recently-shown'
+const linkPattern = /(https?:\/\/|www\.)\S+/i
 
 export function getAllNotes(): Note[] {
   return [...seedNotes, ...readJSON<Note[]>({ fallback: [], key: localNotesKey })]
@@ -24,7 +26,9 @@ export function getAllNotes(): Note[] {
  */
 export function getNextNote(topic: string | 'anything', currentNoteId?: string): Note {
   const notes = getAllNotes()
-  const topicNotes = topic === 'anything' ? notes : notes.filter((note) => note.topic === topic)
+  const matchingNotes = notes.filter((note) => note.topic === topic)
+  // A topic nobody has written about yet falls back to every note.
+  const topicNotes = matchingNotes.length > 0 ? matchingNotes : notes
   const recentlyShownIds = readJSON<string[]>({ fallback: [], key: recentlyShownKey })
   // Keep a window large enough to avoid repeats, but small enough that every note stays in rotation.
   const avoidWindow = Math.min(Math.floor(topicNotes.length / 2), 10)
@@ -55,8 +59,27 @@ export function validateNoteBody({ body }: { body: string }): NoteValidationResu
     return { error: `Please keep it under ${NOTE_MAX_LENGTH} characters.`, isValid: false }
   }
 
-  if (/(https?:\/\/|www\.)\S+/i.test(trimmedBody)) {
+  if (linkPattern.test(trimmedBody)) {
     return { error: 'Please leave out links. Just your words is enough.', isValid: false }
+  }
+
+  return { isValid: true }
+}
+
+export function validateAuthorContext({
+  authorContext,
+}: {
+  authorContext: string
+}): NoteValidationResult {
+  if (authorContext.trim().length > AUTHOR_CONTEXT_MAX_LENGTH) {
+    return {
+      error: `Please keep this under ${AUTHOR_CONTEXT_MAX_LENGTH} characters.`,
+      isValid: false,
+    }
+  }
+
+  if (linkPattern.test(authorContext)) {
+    return { error: 'Please leave out links here too.', isValid: false }
   }
 
   return { isValid: true }
@@ -70,27 +93,27 @@ export function validateNoteBody({ body }: { body: string }): NoteValidationResu
  * This prototype only stores notes in the writer's own browser and does basic client-side checks.
  */
 export function addNote({
+  authorContext = '',
   body,
   topic,
-  signature,
 }: {
+  authorContext?: string
   body: string
   topic: string
-  signature?: string
 }): Note {
-  const validation = validateNoteBody({ body })
-
-  if (!validation.isValid) {
-    throw new Error(validation.error)
+  for (const validation of [validateNoteBody({ body }), validateAuthorContext({ authorContext })]) {
+    if (!validation.isValid) {
+      throw new Error(validation.error)
+    }
   }
 
   const note: Note = {
     id: `local-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+    authorContext: authorContext.trim() || undefined,
     body: body.trim(),
     createdAt: new Date().toISOString(),
     source: 'local',
     topic,
-    signature: signature?.trim() || undefined,
   }
 
   const localNotes = readJSON<Note[]>({ fallback: [], key: localNotesKey })

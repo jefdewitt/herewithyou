@@ -4,7 +4,11 @@ import type { Note } from './types'
 export const SEND_SUBJECT = 'A note for you'
 
 /** Plain-text version of a note. Says up front that the sender didn't write it. */
-export function formatNoteForSending({ note }: { note: Pick<Note, 'body' | 'signature'> }): string {
+export function formatNoteForSending({
+  note,
+}: {
+  note: Pick<Note, 'authorContext' | 'body' | 'signature'>
+}): string {
   const body = note.body
     .split('\n')
     .map((line) => line.trim())
@@ -13,7 +17,11 @@ export function formatNoteForSending({ note }: { note: Pick<Note, 'body' | 'sign
 
   return [
     'I read this note from a stranger and wanted you to have it.',
-    note.signature ? `${body}\n\n— ${note.signature}` : body,
+    body,
+    note.signature && `— ${note.signature}`,
+    note.authorContext,
     'From Here With You',
-  ].join('\n\n')
+  ]
+    .filter(Boolean)
+    .join('\n\n')
 }

@@ -7,8 +7,8 @@ Where we are, what's next, and the bigger milestones we're working toward. Updat
 Three prototype iterations are done (`prototype-v3`):
 
 1. **Receive & leave** — read a note, write a note, crisis help page. Notes live in `localStorage`.
-2. **Topics** — five topics plus "Anything", optional signature, topic-filtered rotation.
-3. **Homepage note** — a random note greets you on arrival.
+2. **Topics** — topics plus "Surprise me", optional line about the writer's experience, topic-filtered rotation.
+3. **Homepage note** — a sobriety note greets you on arrival, and you keep reading on the same page.
 
 Everything is still browser-only. A note you write is only ever seen by you.
 
@@ -36,19 +36,19 @@ The original seed notes were drafted by an LLM and it showed: tidy arcs, punchy 
 
 - [ ] Write new notes by hand (or collect them from friends and family, with permission)
 - [ ] Authenticity comes first. Each note should read like one person writing to another, not like it was built to be specific. Specific details tend to come through on their own when someone writes about what actually happened to them.
-- [ ] Mark any note written or mostly written by an AI with `isSynthetic: true`, so we always know which notes came from a person. Marked notes are hidden from the site, and so are topics with no other notes (Loneliness and Starting Over for now)
+- [ ] Mark any note written or mostly written by an AI with `isSynthetic: true`, so we always know which notes came from a person. Marked notes are hidden from the site, and so are topics with no other notes (Starting over, Feeling alone and Feeling overwhelmed for now)
 - [ ] Aim for at least 5 per topic, so rotation doesn't repeat right away
 - [ ] Vary length, tone, punctuation, and polish on purpose: some short, some rambling, some lowercase
-- [ ] Use some signatures, but not on every note
-- [ ] Replace the entries in `seedNoteContent` in [`seedNotes.ts`](src/notes/seedNotes.ts) (each entry is one note: `topic`, `body`, optional `signature`)
+- [ ] Add a line about the writer's experience to some notes, but not all
+- [ ] Replace the entries in `seedNoteContent` in [`seedNotes.ts`](src/notes/seedNotes.ts) (each entry is one note: `topic`, `body`, optional `authorContext`, always in the writer's own words)
 - [x] Remove the 13 unused seed notes that weren't assigned to a topic
 
 ### 2. Fix small gaps from iterations 2–3
 
 - [x] **Show signatures.** `Letter` now shows the signature under the note.
-- [ ] **Heartbreak has a single visible note**, so "Read another note" shows the same note every time. Item 1 fixes this, but the empty state needs handling too (a topic with 0–1 notes).
-- [x] **Homepage flash.** `HomeNoteDisplay` holds the note's place with a blank sheet until it loads.
-- [ ] **Topic list has no "back" option.** After you pick a topic in `/receive` or `/leave`, you can't change it without reloading.
+- [x] **Topics with one note.** "Another kind word" says so and carries on with the other topics. Topics without notes are hidden.
+- [x] **Homepage flash.** `ReceiveNote` holds the note's place with a blank sheet until it loads.
+- [ ] **Topic list has no "back" option.** After you pick a topic in `/leave`, you can't change it without reloading.
 - [ ] **Topic types are loose.** `Note.topic` is `string`; it should be `TopicSlug`.
 - [x] **`ITERATION_1_CHANGES.md` has the wrong content.** Rewritten from the POC 1 commit.
 
@@ -118,7 +118,7 @@ Done when: strangers can use it without us in the room.
 Not committed. Some of these may be bad ideas. Worth discussing once M2 is in place.
 
 **For readers**
-- "This helped" — a quiet way to say thanks, which the writer may later see in aggregate ("12 people read your note")
+- "I needed this today." — a quiet text link that answers "Thank you for letting us know." Waits for the database, since nobody would receive it yet. A private count per note, never shown publicly; the browser remembers which notes were acknowledged
 - Save a note to come back to on a hard day
 - A "reading at 3am" mode: darker, quieter, with a gentle nudge toward the help page
 - Read aloud / audio notes

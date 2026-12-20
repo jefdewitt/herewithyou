@@ -6,6 +6,11 @@ export type Note = {
   source: 'local' | 'seed'
   /** Topic this note belongs to */
   topic: string
-  /** Optional signature/attribution left by the writer */
+  /**
+   * What the writer chose to say about their own experience, e.g. "From someone four years sober."
+   * Only ever in their words: never inferred or generated.
+   */
+  authorContext?: string
+  /** Older notes may be signed. New ones have `authorContext` instead. */
   signature?: string
 }

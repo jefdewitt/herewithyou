@@ -39,6 +39,7 @@ export function Letter({
         ))}
       </div>
       {note.signature ? <p className="hwy-letter__signature">— {note.signature}</p> : null}
+      {note.authorContext ? <p className="hwy-letter__context">{note.authorContext}</p> : null}
     </article>
   )
 }

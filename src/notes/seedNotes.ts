@@ -2,7 +2,7 @@ import type { Note } from './types'
 
 import { TOPICS } from '@/topics/config'
 
-type SeedNote = Pick<Note, 'body' | 'signature' | 'topic'> & {
+type SeedNote = Pick<Note, 'authorContext' | 'body' | 'signature' | 'topic'> & {
   /** True for notes written or mostly written by an AI rather than a person. */
   isSynthetic?: boolean
 }
@@ -11,7 +11,7 @@ const seedCreatedAt = '2026-01-01T00:00:00.000Z'
 
 /**
  * Notes that ship with the prototype. To add one, add an entry with its topic, body, and optional
- * signature. Mark AI-written notes with `isSynthetic: true`, which keeps them off the site.
+ * `authorContext`, in the writer's own words. Mark AI-written notes with `isSynthetic: true`, which keeps them off the site.
  */
 const seedNoteContent: SeedNote[] = [
   {
@@ -171,10 +171,11 @@ const seedNoteContent: SeedNote[] = [
  * Ids are assigned before filtering so they don't shift when a note is hidden.
  */
 export const seedNotes: Note[] = seedNoteContent
-  .map(({ body, isSynthetic, signature, topic }, index) => ({
+  .map(({ authorContext, body, isSynthetic, signature, topic }, index) => ({
     isSynthetic,
     note: {
       id: `seed-${index + 1}`,
+      authorContext,
       body,
       createdAt: seedCreatedAt,
       signature,

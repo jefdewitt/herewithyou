@@ -4,8 +4,11 @@ import React from 'react'
 
 type Stamp = { color: 'ochre' | 'sage' | 'terracotta'; drawing: React.ReactNode }
 
-/** One line drawing per topic, on a 64 × 64 stamp. Lines are slightly uneven on purpose. */
-const stamps: Record<TopicSlug, Stamp> = {
+/**
+ * One line drawing per topic, on a 64 × 64 stamp. Lines are slightly uneven on purpose.
+ * Topics without their own drawing get the lantern.
+ */
+const stamps: Partial<Record<TopicSlug, Stamp>> = {
   sobriety: {
     color: 'terracotta',
     // A rising sun. Also used for the tab icon in src/app/icon.svg.

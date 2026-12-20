@@ -285,23 +285,7 @@ body.hwy {
   text-decoration-color: currentColor;
 }
 
-/* Home */
-
-.hwy-home {
-  margin-block: auto;
-  padding-block: 1rem;
-}
-
-.hwy-home .hwy-letter {
-  margin-block-end: 2rem;
-}
-
 /* The letter */
-
-.hwy-receive {
-  display: flex;
-  flex-direction: column;
-}
 
 .hwy-letter {
   --hwy-fold: 2.25rem;
@@ -399,6 +383,19 @@ body.hwy {
   font-style: italic;
   color: var(--hwy-ink-soft);
   overflow-wrap: anywhere;
+}
+
+.hwy-letter__context {
+  margin: 1.5rem 0 0;
+  padding-inline-end: 1.5rem;
+  font-size: 1rem;
+  font-style: italic;
+  color: var(--hwy-ink-faint);
+  overflow-wrap: anywhere;
+}
+
+.hwy-letter__signature + .hwy-letter__context {
+  margin-block-start: 0.25rem;
 }
 
 .hwy-letter--leaving {
@@ -551,14 +548,45 @@ body.hwy {
   color: var(--hwy-accent);
 }
 
+.hwy-form__field {
+  margin-block-start: 1.75rem;
+}
+
+.hwy-form__hint {
+  margin: 0.5rem 0 0;
+  font-family: var(--hwy-sans);
+  font-size: 0.8125rem;
+  color: var(--hwy-ink-faint);
+}
+
 .hwy-form__error {
-  margin: 0.75rem 0 0;
+  margin: 0.5rem 0 0;
   font-family: var(--hwy-sans);
   font-size: 0.9375rem;
   color: var(--hwy-error);
 }
 
+.hwy-test-notice {
+  margin: 0 0 1.5rem;
+  padding-inline-start: 1rem;
+  border-inline-start: 2px solid var(--hwy-sage);
+  font-family: var(--hwy-sans);
+  font-size: 0.9375rem;
+  color: var(--hwy-ink-soft);
+}
+
 /* Confirmation & help */
+
+.hwy-help-prompt {
+  margin: 2rem 0 0;
+  font-size: 1.0625rem;
+}
+
+.hwy .hwy-help-prompt a {
+  color: var(--hwy-accent);
+  font-weight: 500;
+  text-underline-offset: 3px;
+}
 
 .hwy-confirmation {
   margin-block: auto;
@@ -589,91 +617,66 @@ body.hwy {
   font-weight: 600;
 }
 
-/* Topic selector */
+/* Topics */
 
-.hwy-topic-selector {
+.hwy-topics {
   display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-  margin-block-end: 2rem;
+  flex-wrap: wrap;
+  gap: 0.625rem;
 }
 
-.hwy-topic-selector fieldset {
-  border: 0;
-  padding: 0;
-  margin: 0;
-}
-
-.hwy-topic-selector legend {
-  display: block;
-  margin-block-end: 1rem;
-  padding: 0;
-  font-family: var(--hwy-serif);
-  font-size: 1.1875rem;
-  color: var(--hwy-ink-soft);
-}
-
-.hwy-topic-buttons {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 0.75rem;
-}
-
-.hwy-button--topic {
-  background: var(--hwy-paper);
+.hwy-topic {
+  min-height: 2.75rem;
+  padding: 0.5rem 1.125rem;
+  border: 1px solid var(--hwy-sage);
+  border-radius: 999px;
+  background: transparent;
   color: var(--hwy-ink);
-  border: 2px solid var(--hwy-paper-edge);
-  border-radius: 2px;
-  min-height: 3rem;
-  padding: 0.75rem 1rem;
+  font-family: var(--hwy-sans);
   font-size: 0.9375rem;
-  font-weight: 500;
-  text-align: center;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
 }
 
-.hwy-button--topic:hover {
-  border-color: var(--hwy-sage);
-  background-color: var(--hwy-paper);
+.hwy-topic:hover {
+  background: var(--hwy-paper);
 }
 
-.hwy-button--topic-sobriety,
-.hwy-button--topic-anything {
-  grid-column: 1 / -1;
-}
-
-.hwy-button--topic-sobriety {
-  min-height: 4.25rem;
-  background: var(--hwy-sage);
-  border-color: var(--hwy-sage);
-  color: var(--hwy-on-accent);
-  font-size: 1.0625rem;
-}
-
-.hwy-button--topic-sobriety:hover {
+.hwy-topic[aria-pressed='true'] {
   background: var(--hwy-sage-text);
   border-color: var(--hwy-sage-text);
-}
-
-.hwy-button--topic-anything {
-  background: transparent;
-  border-style: dashed;
-  border-color: var(--hwy-rule);
-}
-
-.hwy-button--topic:active {
-  background: var(--hwy-accent);
   color: var(--hwy-on-accent);
-  border-color: var(--hwy-accent);
+}
+
+.hwy-find {
+  margin-block-start: 1.5rem;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--hwy-rule);
+}
+
+.hwy-find__summary {
+  width: fit-content;
+  padding-block: 0.5rem;
+  color: var(--hwy-ink-soft);
+  cursor: pointer;
+}
+
+.hwy-find__summary:hover {
+  color: var(--hwy-ink);
+}
+
+.hwy-find__prompt {
+  margin: 0.5rem 0 1rem;
+  font-size: 1.1875rem;
 }
 
 /* Under the letter */
 
 .hwy-letter-footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.25rem 1.5rem;
+  /* Holds the send button's place while the first note loads. */
+  min-height: 2.75rem;
   margin-block-start: 1.5rem;
 }
 
@@ -711,12 +714,14 @@ body.hwy {
   color: var(--hwy-ink-soft);
 }
 
-
-.hwy-note-context {
+.hwy-letter-message {
   margin: 0;
-  font-size: 1.0625rem;
-  color: var(--hwy-ink-soft);
   font-style: italic;
+  color: var(--hwy-ink-soft);
+}
+
+.hwy-letter-message:not(:empty) {
+  margin-block-end: 0.5rem;
 }
 
 /* Form labels and inputs */
@@ -818,6 +823,7 @@ body.hwy {
   }
 
   .hwy-button,
+  .hwy-topic,
   .hwy-wordmark__stroke,
   .hwy-paper-field {
     transition: none;

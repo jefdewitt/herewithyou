@@ -1,40 +1,40 @@
 'use client'
 
 import { TOPIC_ANYTHING, TOPICS, getTopicLabel } from '@/topics/config'
-import React, { useId } from 'react'
+import React from 'react'
 
 export interface TopicSelectorProps {
+  /** Label for the option that isn't tied to a topic. */
+  anythingLabel?: string
+  /** Id of the heading or text that asks the question. */
+  labelledBy: string
   onSelect: (topic: string) => void
-  title: string
+  /** Pass this, even as `null`, when the choice stays on screen. Leave it out when it doesn't. */
+  selectedTopic?: null | string
   /** Topics to offer, besides "Anything". Defaults to all of them. */
   topics?: string[]
 }
 
 export function TopicSelector({
+  anythingLabel = getTopicLabel(TOPIC_ANYTHING),
+  labelledBy,
   onSelect,
-  title,
+  selectedTopic,
   topics = Object.keys(TOPICS),
 }: TopicSelectorProps) {
-  const fieldsetId = useId()
-
   return (
-    <section className="hwy-topic-selector">
-      <h1 className="hwy-heading">{title}</h1>
-      <fieldset id={fieldsetId}>
-        <legend className="hwy-visually-hidden">{title}</legend>
-        <div className="hwy-topic-buttons">
-          {[...topics, TOPIC_ANYTHING].map((topic) => (
-            <button
-              key={topic}
-              type="button"
-              className={`hwy-button hwy-button--topic hwy-button--topic-${topic}`}
-              onClick={() => onSelect(topic)}
-            >
-              {getTopicLabel(topic)}
-            </button>
-          ))}
-        </div>
-      </fieldset>
-    </section>
+    <div aria-labelledby={labelledBy} className="hwy-topics" role="group">
+      {[...topics, TOPIC_ANYTHING].map((topic) => (
+        <button
+          aria-pressed={selectedTopic === undefined ? undefined : topic === selectedTopic}
+          className="hwy-topic"
+          key={topic}
+          onClick={() => onSelect(topic)}
+          type="button"
+        >
+          {topic === TOPIC_ANYTHING ? anythingLabel : getTopicLabel(topic)}
+        </button>
+      ))}
+    </div>
   )
 }
