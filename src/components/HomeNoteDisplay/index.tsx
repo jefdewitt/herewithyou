@@ -20,7 +20,5 @@ export function HomeNoteDisplay() {
     return <LetterPlaceholder />
   }
 
-  return (
-    <Letter aria-label="A stranger left this for you" body={note.body} signature={note.signature} />
-  )
+  return <Letter aria-label="A stranger left this for you" note={note} />
 }

@@ -6,11 +6,16 @@ import React, { useId } from 'react'
 export interface TopicSelectorProps {
   onSelect: (topic: string) => void
   title: string
+  /** Topics to offer, besides "Anything". Defaults to all of them. */
+  topics?: string[]
 }
 
-export function TopicSelector({ onSelect, title }: TopicSelectorProps) {
+export function TopicSelector({
+  onSelect,
+  title,
+  topics = Object.keys(TOPICS),
+}: TopicSelectorProps) {
   const fieldsetId = useId()
-  const topics = [...Object.keys(TOPICS), TOPIC_ANYTHING]
 
   return (
     <section className="hwy-topic-selector">
@@ -18,7 +23,7 @@ export function TopicSelector({ onSelect, title }: TopicSelectorProps) {
       <fieldset id={fieldsetId}>
         <legend className="hwy-visually-hidden">{title}</legend>
         <div className="hwy-topic-buttons">
-          {topics.map((topic) => (
+          {[...topics, TOPIC_ANYTHING].map((topic) => (
             <button
               key={topic}
               type="button"

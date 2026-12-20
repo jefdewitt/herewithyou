@@ -36,7 +36,7 @@ The original seed notes were drafted by an LLM and it showed: tidy arcs, punchy 
 
 - [ ] Write new notes by hand (or collect them from friends and family, with permission)
 - [ ] Authenticity comes first. Each note should read like one person writing to another, not like it was built to be specific. Specific details tend to come through on their own when someone writes about what actually happened to them.
-- [ ] Mark any note written or mostly written by an AI with `isSynthetic: true`, so we always know which notes came from a person
+- [ ] Mark any note written or mostly written by an AI with `isSynthetic: true`, so we always know which notes came from a person. Marked notes are hidden from the site, and so are topics with no other notes (Loneliness and Starting Over for now)
 - [ ] Aim for at least 5 per topic, so rotation doesn't repeat right away
 - [ ] Vary length, tone, punctuation, and polish on purpose: some short, some rambling, some lowercase
 - [ ] Use some signatures, but not on every note
@@ -46,7 +46,7 @@ The original seed notes were drafted by an LLM and it showed: tidy arcs, punchy 
 ### 2. Fix small gaps from iterations 2–3
 
 - [x] **Show signatures.** `Letter` now shows the signature under the note.
-- [ ] **Sobriety has a single seed note**, so "Read another note" shows the same note every time. Item 1 fixes this, but the empty state needs handling too (a topic with 0–1 notes).
+- [ ] **Heartbreak has a single visible note**, so "Read another note" shows the same note every time. Item 1 fixes this, but the empty state needs handling too (a topic with 0–1 notes).
 - [x] **Homepage flash.** `HomeNoteDisplay` holds the note's place with a blank sheet until it loads.
 - [ ] **Topic list has no "back" option.** After you pick a topic in `/receive` or `/leave`, you can't change it without reloading.
 - [ ] **Topic types are loose.** `Note.topic` is `string`; it should be `TopicSlug`.

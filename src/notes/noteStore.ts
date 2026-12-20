@@ -18,16 +18,20 @@ export function getAllNotes(): Note[] {
   return [...seedNotes, ...readJSON<Note[]>({ fallback: [], key: localNotesKey })]
 }
 
-/** Picks a random note, avoiding the ones this browser has seen most recently. */
-export function getNextNote(topic: string | 'anything'): Note {
+/**
+ * Picks a random note, avoiding the ones this browser has seen most recently. Pass the note on
+ * screen as `currentNoteId`: after going back, it's no longer the most recent one.
+ */
+export function getNextNote(topic: string | 'anything', currentNoteId?: string): Note {
   const notes = getAllNotes()
   const topicNotes = topic === 'anything' ? notes : notes.filter((note) => note.topic === topic)
   const recentlyShownIds = readJSON<string[]>({ fallback: [], key: recentlyShownKey })
   // Keep a window large enough to avoid repeats, but small enough that every note stays in rotation.
   const avoidWindow = Math.min(Math.floor(topicNotes.length / 2), 10)
   const avoidIds = new Set(recentlyShownIds.slice(-avoidWindow))
-  const candidates = topicNotes.filter((note) => !avoidIds.has(note.id))
-  const pool = candidates.length > 0 ? candidates : topicNotes
+  const otherNotes = topicNotes.filter((note) => note.id !== currentNoteId)
+  const candidates = otherNotes.filter((note) => !avoidIds.has(note.id))
+  const pool = [candidates, otherNotes, topicNotes].find((notes) => notes.length > 0) ?? []
   const note = pool[Math.floor(Math.random() * pool.length)]!
 
   markRecentlyShown({ id: note.id })

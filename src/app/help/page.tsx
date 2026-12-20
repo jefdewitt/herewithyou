@@ -30,6 +30,11 @@ export default function HelpPage() {
             &amp; Crisis Lifeline.
           </li>
           <li>
+            <strong>US, drugs or alcohol:</strong> call SAMHSA’s National Helpline at{' '}
+            <a href="tel:18006624357">1-800-662-4357</a>. It’s free, confidential and open 24/7, and
+            can point you or your family to treatment and support groups near you.
+          </li>
+          <li>
             <strong>UK &amp; Ireland:</strong> call Samaritans on{' '}
             <a href="tel:116123">116&nbsp;123</a>.
           </li>

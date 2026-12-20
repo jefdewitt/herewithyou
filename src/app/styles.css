@@ -7,6 +7,8 @@
   --hwy-accent: #913f29;
   --hwy-sage: #68765e;
   --hwy-ink: #342e28;
+  /* Stamps only. */
+  --hwy-ochre: #7a6a45;
 
   --hwy-paper-edge: #ddd3c0;
   --hwy-paper-fold: #e4dcc8;
@@ -21,6 +23,7 @@
   --hwy-rule: #cfc3ad;
 
   --hwy-serif: var(--font-newsreader), 'Iowan Old Style', Georgia, 'Times New Roman', serif;
+  --hwy-hand: var(--font-caveat), 'Segoe Print', 'Bradley Hand', cursive;
   --hwy-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   --hwy-measure: 42rem;
@@ -114,6 +117,7 @@ body.hwy {
 .hwy-header__purpose {
   display: none;
   max-width: 19rem;
+  text-wrap: balance;
   margin-block-start: 0.25rem;
   font-family: var(--hwy-sans);
   font-size: 0.875rem;
@@ -305,8 +309,10 @@ body.hwy {
   position: relative;
   isolation: isolate;
   padding: 2rem 1.5rem 1.75rem;
-  rotate: -0.4deg;
-  animation: hwy-letter-in 800ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  /* Narrow sheets tilt less: the same angle pushes long notes noticeably sideways. */
+  rotate: calc(var(--hwy-tilt, -0.6deg) * 0.6);
+  scroll-margin-block-start: 1.5rem;
+  animation: hwy-letter-in 380ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
 /* The shadow sits on the wrapper because the paper is clipped to make room for the fold. */
@@ -324,7 +330,7 @@ body.hwy {
   background-color: var(--hwy-paper);
   background-image:
     linear-gradient(155deg, rgb(255 255 255 / 0.7), transparent 45%, rgb(221 211 192 / 0.35)),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.04 0.5' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.37 0 0 0 0 0.26 0 0 0 0.16 -0.02'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.14 0.42' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.37 0 0 0 0 0.26 0 0 0 0.112 -0.014'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
   clip-path: polygon(
     0 0,
     100% 0,
@@ -360,9 +366,11 @@ body.hwy {
 }
 
 .hwy-letter__salutation {
-  margin: 0 0 1.25rem;
-  font-size: 1.25rem;
-  font-style: italic;
+  margin: 0 0 1rem;
+  font-family: var(--hwy-hand);
+  font-size: 1.75rem;
+  font-weight: 500;
+  line-height: 1.2;
   color: var(--hwy-accent);
 }
 
@@ -383,33 +391,18 @@ body.hwy {
   margin-block-end: 0;
 }
 
-.hwy-letter__close {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-block-start: 1.25rem;
-  padding-inline-end: 1.5rem;
-}
-
-.hwy-letter__heart {
-  flex: none;
-  width: 2.25rem;
-  height: 2.25rem;
-  margin-inline-start: auto;
-  stroke: var(--hwy-accent);
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.75;
-  rotate: 4deg;
-}
-
 .hwy-letter__signature {
-  margin: 0;
+  margin: 1.5rem 0 0;
+  /* Keeps a long signature clear of the turned-up corner. */
+  padding-inline-end: 1.5rem;
   font-size: 1.125rem;
   font-style: italic;
   color: var(--hwy-ink-soft);
   overflow-wrap: anywhere;
+}
+
+.hwy-letter--leaving {
+  animation: hwy-letter-out 180ms ease-in both;
 }
 
 .hwy-letter--placeholder {
@@ -421,13 +414,67 @@ body.hwy {
 @keyframes hwy-letter-in {
   from {
     opacity: 0;
-    transform: translateY(18px) rotate(1.2deg);
+    transform: translateY(16px) rotate(0.8deg);
   }
 
   to {
     opacity: 1;
     transform: none;
   }
+}
+
+@keyframes hwy-letter-out {
+  to {
+    opacity: 0;
+    transform: translateY(-12px) rotate(-0.5deg);
+  }
+}
+
+/* The stamp floats so the first lines of the note wrap around it. */
+
+.hwy-stamp {
+  float: inline-end;
+  width: 3.75rem;
+  height: 3.75rem;
+  margin: -0.5rem -0.25rem 0.75rem 1rem;
+  rotate: 1.5deg;
+}
+
+.hwy-stamp--terracotta {
+  --hwy-stamp-color: var(--hwy-accent);
+}
+
+.hwy-stamp--sage {
+  --hwy-stamp-color: var(--hwy-sage);
+}
+
+.hwy-stamp--ochre {
+  --hwy-stamp-color: var(--hwy-ochre);
+}
+
+.hwy-stamp__paper {
+  fill: #efe7d6;
+}
+
+/* Paper-colored dots bite into the stamp's edge. Spaced to land evenly on every side. */
+.hwy-stamp__perforations {
+  stroke: var(--hwy-paper);
+  stroke-dasharray: 0 6;
+  stroke-linecap: round;
+  stroke-width: 3.5;
+}
+
+.hwy-stamp__frame {
+  stroke: var(--hwy-stamp-color);
+  stroke-width: 0.75;
+  opacity: 0.7;
+}
+
+.hwy-stamp__drawing {
+  stroke: var(--hwy-stamp-color);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
 }
 
 /* Writing */
@@ -713,6 +760,12 @@ body.hwy {
 /* Wider screens: same quiet column, more air. */
 
 @media (min-width: 640px) {
+  .hwy-stamp {
+    width: 5rem;
+    height: 5rem;
+    margin: -0.75rem -0.75rem 0.75rem 1.5rem;
+  }
+
   .hwy-header {
     flex-direction: row;
     justify-content: space-between;
@@ -742,7 +795,7 @@ body.hwy {
     --hwy-fold: 2.75rem;
 
     padding: 2.75rem 3rem 2.25rem;
-    rotate: -0.6deg;
+    rotate: var(--hwy-tilt, -0.6deg);
   }
 
   .hwy-letter__body {
@@ -759,7 +812,8 @@ body.hwy {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hwy-letter {
+  .hwy-letter,
+  .hwy-letter--leaving {
     animation: none;
   }
 

@@ -19,7 +19,7 @@ export function SiteHeader() {
       <div className="hwy-header__intro">
         <p className="hwy-header__tagline">A little help being human.</p>
         <p className="hwy-header__purpose">
-          To help you stay sober, get through a difficult day, or feel a little less alone.
+          Rooted in recovery. Open to anyone having a hard time.
         </p>
       </div>
     </header>

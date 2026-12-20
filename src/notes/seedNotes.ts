@@ -1,5 +1,7 @@
 import type { Note } from './types'
 
+import { TOPICS } from '@/topics/config'
+
 type SeedNote = Pick<Note, 'body' | 'signature' | 'topic'> & {
   /** True for notes written or mostly written by an AI rather than a person. */
   isSynthetic?: boolean
@@ -9,7 +11,7 @@ const seedCreatedAt = '2026-01-01T00:00:00.000Z'
 
 /**
  * Notes that ship with the prototype. To add one, add an entry with its topic, body, and optional
- * signature. Mark AI-written notes with `isSynthetic: true`.
+ * signature. Mark AI-written notes with `isSynthetic: true`, which keeps them off the site.
  */
 const seedNoteContent: SeedNote[] = [
   {
@@ -164,10 +166,26 @@ const seedNoteContent: SeedNote[] = [
   },
 ]
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- isSynthetic is dropped on purpose
-export const seedNotes: Note[] = seedNoteContent.map(({ isSynthetic: _isSynthetic, ...note }, index) => ({
-  ...note,
-  id: `seed-${index + 1}`,
-  createdAt: seedCreatedAt,
-  source: 'seed',
-}))
+/**
+ * Only notes written by people are shown, because the site says they're from a person.
+ * Ids are assigned before filtering so they don't shift when a note is hidden.
+ */
+export const seedNotes: Note[] = seedNoteContent
+  .map(({ body, isSynthetic, signature, topic }, index) => ({
+    isSynthetic,
+    note: {
+      id: `seed-${index + 1}`,
+      body,
+      createdAt: seedCreatedAt,
+      signature,
+      source: 'seed' as const,
+      topic,
+    },
+  }))
+  .filter(({ isSynthetic }) => !isSynthetic)
+  .map(({ note }) => note)
+
+/** Topics with at least one note to read, in display order. */
+export const readableTopics = Object.keys(TOPICS).filter((topic) =>
+  seedNotes.some((note) => note.topic === topic),
+)

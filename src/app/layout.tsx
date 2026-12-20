@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 
 import { SiteHeader } from '@/components/SiteHeader'
-import { Newsreader } from 'next/font/google'
+import { Caveat, Newsreader } from 'next/font/google'
 import Link from 'next/link'
 import React from 'react'
 
@@ -14,8 +14,16 @@ const newsreader = Newsreader({
   variable: '--font-newsreader',
 })
 
+const caveat = Caveat({
+  display: 'swap',
+  subsets: ['latin'],
+  variable: '--font-caveat',
+  weight: '500',
+})
+
 export const metadata: Metadata = {
-  description: "Words from people who've been where you are.",
+  description:
+    "Words from people who know what it's like to get sober, start over, and find their way through difficult days.",
   title: 'Here With You',
 }
 
@@ -25,7 +33,7 @@ export const viewport: Viewport = {
 
 export default function HereWithYouLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html className={newsreader.variable} lang="en">
+    <html className={`${newsreader.variable} ${caveat.variable}`} lang="en">
       <body className="hwy">
         <a className="hwy-skip-link" href="#main">
           Skip to content

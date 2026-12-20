@@ -7,7 +7,8 @@ export default function HomePage() {
     <div className="hwy-home">
       <h1 className="hwy-display">A stranger left this for you.</h1>
       <p className="hwy-lede">
-        Words from people who’ve been where you are: getting sober, grieving, starting over.
+        Words from people who know what it’s like to get sober, start over, and find their way
+        through difficult days.
       </p>
       <HomeNoteDisplay />
       <div className="hwy-actions">
@@ -15,7 +16,7 @@ export default function HomePage() {
           I could use a kind word
         </Link>
         <Link className="hwy-button hwy-button--quiet" href="/leave">
-          I want to leave one for someone else
+          Leave someone a note
         </Link>
       </div>
     </div>
