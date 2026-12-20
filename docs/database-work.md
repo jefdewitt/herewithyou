@@ -5,15 +5,15 @@ The reasoning is in the [approved plan](plans/mvp-database.md).
 
 **Last updated:** December 20, 2026
 
-**Right now:** the endpoint that takes in notes works and is tested on this computer, including screening. No Supabase project exists. The site's form doesn't use the endpoint yet: it still saves to the browser, and the site still shows the notes kept in code.
+**Right now:** notes can be sent in, screened, reviewed and published, all tested on this computer against a stand-in for Supabase. No Supabase project exists. The site's own pages don't use any of it yet: the form still saves to the browser, and readers still see the notes kept in code.
 
-**Next:** moderator sign-in and the dashboard.
+**Next:** create the Supabase project, then connect the form and the reading page.
 
 ## Waiting on Jef
 
 - [ ] **Existing notes:** Jef approved all 7 for publication, and wrote or proofread each one. Still open: were any of the proofread ones drafted by AI? The site tells readers a stranger wrote these from experience.
 - [ ] **Read the [moderation policy](moderation-policy.md)** and change anything that doesn't sound right.
-- [ ] **Supabase:** create a free project when we're ready to connect (end of Phase 2). Turn on two-factor sign-in for the Supabase, Vercel and GitHub accounts.
+- [ ] **Supabase:** create a free project. We're ready for it now. Turn on two-factor sign-in for the Supabase, Vercel and GitHub accounts.
 
 ## Phase 1: Database foundation
 
@@ -23,7 +23,7 @@ The reasoning is in the [approved plan](plans/mvp-database.md).
 - [x] Server-only Supabase connection for public reads
 - [x] `GET /api/notes/next` and `GET /api/topics`, published notes only, never cached
 - [ ] Apply the migration to a real Supabase project and repeat the access checks there _(needs the project)_
-- [ ] Load the existing notes as `pending` _(done with the dashboard, where Jef approves them)_
+- [ ] Run [`initial-notes.sql`](../supabase/initial-notes.sql), which adds the 7 existing notes as `pending` _(written and tested; needs the project)_
 
 ## Phase 2: Submission and moderation
 
@@ -33,8 +33,8 @@ The reasoning is in the [approved plan](plans/mvp-database.md).
 - [x] `POST /api/notes`: size limit, honeypot, rate limits, duplicates
 - [ ] Connect the form to the endpoint: acknowledgment that notes may be shown publicly, new confirmation, help when a note suggests a crisis
 - [x] Save "Something else" as `other`
-- [ ] Moderator sign-in with a required second factor
-- [ ] `/admin/moderation`: queue, actions with confirmation, pages
+- [x] Moderator sign-in with a required second factor
+- [x] `/admin/moderation`: queue, actions with confirmation, pages
 - [ ] Approve the existing notes in the dashboard
 - [ ] Switch the site to the database, with a few of Jef's own notes in code for when it's unavailable
 - [ ] Delete the AI-written notes from the source
@@ -43,7 +43,7 @@ The reasoning is in the [approved plan](plans/mvp-database.md).
 ## Phase 3: Public safety
 
 - [ ] "Report this note" and `POST /api/reports`
-- [ ] Withdraw notes and resolve reports from the dashboard
+- [x] Withdraw notes and resolve reports from the dashboard
 - [ ] Extend the help page: recovery communities, emergency care, international visitors. Check every resource against its official source
 - [ ] Privacy notice and submission guidelines
 - [ ] Finish the security and moderation tests from the spec
@@ -67,8 +67,10 @@ The reasoning is in the [approved plan](plans/mvp-database.md).
 
 ## Known limits and notes
 
-- The tests use stand-ins for Supabase's roles and sign-in. They don't replace checking a real project.
+- The tests use stand-ins for Supabase's roles and sign-in. They don't replace checking a real project, especially signing in and setting up the second factor.
 - Screening only understands English, and misses subtle harm. It sorts the queue and nothing more.
-- One existing note, about the car crash, will be held by screening because of "gashed". That's expected.
+- The existing notes are loaded directly, so they skip screening and have no flags. Read each one before approving it.
+- Anyone with the moderator's password could set up the second factor before they do. Set it up as soon as the account exists.
+- Opening the dashboard also deletes expired records.
 - `published_categories()` was added after the plan, so the topic list can show only topics with notes.
 - Vitest is on version 4, because version 5 needs newer Node typings than this project uses. Installing it hit a bug in npm 10, which `npm install --legacy-peer-deps` gets around. A normal `npm ci` works.

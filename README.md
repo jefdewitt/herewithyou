@@ -24,6 +24,7 @@ npm run build    # production build
 | Seed notes | `src/notes/seedNotes.ts` |
 | Reading, saving and validating notes | `src/notes/noteStore.ts` |
 | Topics | `src/topics/config.ts` |
+| Moderation dashboard | `src/app/admin/`, `src/admin/` |
 | Screening rules | `src/moderation/rules.ts` |
 | Moderation policy | `docs/moderation-policy.md` |
 | Limits on length and rate | `src/notes/limits.ts` |
