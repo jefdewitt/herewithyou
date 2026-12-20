@@ -1,3 +1,6 @@
+-- Notes, moderation, reports and rate limits.
+-- The plan and the reasons behind it are in docs/plans/mvp-database.md.
+
 create schema if not exists private;
 revoke all on schema private from public;
 grant usage on schema private to authenticated;
@@ -102,6 +105,12 @@ language sql volatile security invoker set search_path = '' as $$
   from public.notes n
   where (p_category is null or n.category = p_category) and n.id <> all (p_exclude)
   order by random() limit 1;
+$$;
+
+-- Topics with at least one note to read. Also limited by the visitor's own permissions.
+create function public.published_categories() returns table (category text)
+language sql stable security invoker set search_path = '' as $$
+  select distinct n.category from public.notes n;
 $$;
 
 -- Writing (server only) ------------------------------------------------
@@ -225,6 +234,7 @@ revoke execute on all functions in schema public, private
   from public, anon, authenticated, service_role;
 grant execute on function private.is_moderator() to authenticated;
 grant execute on function public.random_published_note(text, uuid[]) to anon;
+grant execute on function public.published_categories() to anon;
 grant execute on function public.submit_note(text, text, text, text, jsonb, text, integer, integer, integer) to service_role;
 grant execute on function public.submit_report(uuid, text, text, text, integer, integer) to service_role;
 grant execute on function public.moderate_note(uuid, text, text) to authenticated;

@@ -84,7 +84,7 @@ Done when: human-written seed notes are in, real people have tried it, and we ha
 
 The big one. A note written by one person reaches another.
 
-- Move note storage into Postgres (Neon, through Vercel), in one `notes` table. `noteStore.ts` was written so the UI won't need to change.
+- Move note storage into Postgres (Supabase). Progress is tracked in [`docs/database-work.md`](docs/database-work.md).
 - Writes go through a server endpoint with rate limiting
 - Notes start as `pending` and are never shown to anyone until approved
 
@@ -95,7 +95,7 @@ Done when: a note written on one device can be received on another, but only aft
 This is a hard requirement before any public launch (see the `TODO` in `noteStore.ts`). Anonymous notes sent to people who are struggling can do real harm.
 
 - Automated screening: self-harm content, abuse, personal info, spam, links
-- Human review queue (approve / reject / edit): the Neon table editor at first, then a small password-protected page before public launch
+- Human review queue (approve / reject / edit): a small moderation page that requires two-factor sign-in
 - A way for readers to report a note, which pulls it from rotation
 - Written content guidelines that writers see before submitting
 - Defined process for notes that indicate the writer is in crisis

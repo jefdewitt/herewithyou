@@ -1,7 +1,7 @@
 # Plan: database, submissions and moderation
 
-Status: **proposed, waiting for approval.** Nothing here is built or provisioned.
-The SQL and access rules are in [`mvp-database.draft.sql`](mvp-database.draft.sql).
+Status: **approved December 20, 2026.** Progress and open questions are in [`database-work.md`](../database-work.md).
+The SQL and access rules are in [`supabase/migrations`](../../supabase/migrations/20261220190000_notes.sql).
 
 ## 1. How the app works today
 
@@ -26,13 +26,13 @@ The SQL and access rules are in [`mvp-database.draft.sql`](mvp-database.draft.sq
 ### Files
 
 ```
-supabase/migrations/…_notes.sql        the schema, from the draft
+supabase/migrations/…_notes.sql        the schema
 src/lib/supabase/{public,server,admin}.ts   one client per credential, server-only
 src/moderation/{rules,screen,types}.ts      screening, plus screen.test.ts
 src/notes/limits.ts                    every configurable length and rate limit
 src/notes/validateSubmission.ts        shared by the form and the endpoint
 src/notes/noteStore.ts                 now calls the endpoints
-src/app/api/notes/next/route.ts, api/notes/route.ts, api/reports/route.ts
+src/app/api/notes/next/route.ts, api/topics/route.ts, api/notes/route.ts, api/reports/route.ts
 src/app/admin/{login,mfa,moderation}/  proxy.ts refreshes the session for /admin only
 src/app/help, privacy, guidelines      help is extended, not duplicated
 src/components/ReportNote/
@@ -54,7 +54,7 @@ Dependencies: `@supabase/supabase-js`, `@supabase/ssr`. For development only: `v
 
 ## 3. Schema and access rules
 
-The draft follows the spec's three tables. **Changes that need approval:**
+The draft follows the spec's three tables. **Approved additions:**
 
 1. **A fourth table, `private.rate_limits`.** Limits have to hold across serverless instances. It isn't reachable through the API.
 2. **`note_reports.details`.** The spec allows a 500-character explanation but has no column for it.
@@ -119,8 +119,8 @@ Clean-up runs when a moderator opens the dashboard, so it needs no scheduled job
 
 Notes saved in testers' browsers are not uploaded. They were told those notes aren't sent to anyone.
 
-## 9. Decisions needed
+## 9. Decisions
 
-1. **Approve the six schema changes** in section 3.
-2. **What visitors see if the database is paused or down.** Recommended: a few of the founder's own notes, kept in code. Withdrawing one of those would also mean removing it from the code.
+1. ~~Approve the six schema changes in section 3.~~ Approved.
+2. **What visitors see if the database is paused or down.** Approved with the plan: a few of the founder's own notes, kept in code. Withdrawing one of those would also mean removing it from the code.
 3. **The 7 existing notes.** Who wrote each one, and did anyone else who wrote one agree to it being public? The schema has no signature field, so the one signed "Jef" needs an author-context line or nothing.
