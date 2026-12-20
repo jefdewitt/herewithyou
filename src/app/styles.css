@@ -617,6 +617,22 @@ body.hwy {
   font-weight: 600;
 }
 
+/* Founder's story */
+
+.hwy-why p {
+  margin: 0 0 1.25rem;
+  font-size: 1.25rem;
+  text-wrap: pretty;
+}
+
+.hwy-why .hwy-why__signature {
+  margin-block-start: 1.75rem;
+  font-family: var(--hwy-hand);
+  font-size: 1.75rem;
+  line-height: 1.2;
+  color: var(--hwy-accent);
+}
+
 /* Topics */
 
 .hwy-topics {
