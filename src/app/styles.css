@@ -258,9 +258,10 @@ body.hwy {
   text-decoration: none;
   cursor: pointer;
   transition:
-    background-color 160ms ease,
-    color 160ms ease,
-    border-color 160ms ease;
+    background-color 260ms ease-out,
+    color 260ms ease-out,
+    border-color 260ms ease-out,
+    text-decoration-color 260ms ease-out;
 }
 
 .hwy .hwy-button--primary {
@@ -296,7 +297,13 @@ body.hwy {
   /* Narrow sheets tilt less: the same angle pushes long notes noticeably sideways. */
   rotate: calc(var(--hwy-tilt, -0.6deg) * 0.6);
   scroll-margin-block-start: 1.5rem;
-  animation: hwy-letter-in 380ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  /* Paper settling on a desk: a slow fade and a short drift, nothing springy. */
+  animation: hwy-letter-in 480ms ease-out both;
+}
+
+/* The first note arrives a beat after the heading, as if it's being handed over. */
+.hwy-letter[data-first] {
+  animation-delay: 450ms;
 }
 
 /* The shadow sits on the wrapper because the paper is clipped to make room for the fold. */
@@ -399,19 +406,20 @@ body.hwy {
 }
 
 .hwy-letter--leaving {
-  animation: hwy-letter-out 180ms ease-in both;
+  animation: hwy-letter-out 220ms ease-in both;
 }
 
+/* Holds the note's place without showing an empty sheet before it arrives. */
 .hwy-letter--placeholder {
   min-height: 16rem;
   animation: none;
-  opacity: 0.6;
+  visibility: hidden;
 }
 
 @keyframes hwy-letter-in {
   from {
     opacity: 0;
-    transform: translateY(16px) rotate(0.8deg);
+    transform: translateY(8px);
   }
 
   to {
@@ -423,7 +431,6 @@ body.hwy {
 @keyframes hwy-letter-out {
   to {
     opacity: 0;
-    transform: translateY(-12px) rotate(-0.5deg);
   }
 }
 
@@ -434,7 +441,9 @@ body.hwy {
   width: 3.75rem;
   height: 3.75rem;
   margin: -0.5rem -0.25rem 0.75rem 1rem;
-  rotate: 1.5deg;
+  /* Pressed by hand: a little crooked, with the ink not quite solid. */
+  opacity: 0.85;
+  rotate: -2deg;
 }
 
 .hwy-stamp--terracotta {
@@ -714,12 +723,17 @@ body.hwy {
   font-weight: 500;
   text-decoration: underline;
   text-decoration-color: var(--hwy-sage);
+  text-decoration-thickness: 1px;
   text-underline-offset: 4px;
   cursor: pointer;
+  transition:
+    color 260ms ease-out,
+    text-decoration-color 260ms ease-out;
 }
 
 .hwy-send__button:hover {
   color: var(--hwy-ink);
+  text-decoration-color: currentColor;
 }
 
 .hwy-send__status {
@@ -1001,6 +1015,7 @@ body.hwy {
   }
 
   .hwy-button,
+  .hwy-send__button,
   .hwy-topic,
   .hwy-wordmark__stroke,
   .hwy-paper-field {

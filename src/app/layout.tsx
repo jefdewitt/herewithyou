@@ -45,7 +45,7 @@ export default function HereWithYouLayout({ children }: { children: React.ReactN
           </main>
           <footer className="hwy-footer">
             <Link className="hwy-footer__link" href="/help">
-              Need immediate help?
+              In crisis? Free, 24/7 support
             </Link>
             <Link className="hwy-footer__link" href="/why">
               Why this exists

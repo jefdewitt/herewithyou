@@ -1,10 +1,10 @@
 /** Shown in this order. Sobriety leads: it's what Here With You is for first. */
 export const TOPICS = {
   sobriety: { label: 'Staying sober' },
-  starting_over: { label: 'Starting over' },
+  starting_over: { label: 'Day one, starting over' },
   loneliness: { label: 'Feeling alone' },
-  grief: { label: 'Grief & loss' },
-  heartbreak: { label: 'Heartbreak' },
+  grief: { label: 'Sitting with grief' },
+  heartbreak: { label: 'Breaking old patterns' },
   overwhelmed: { label: 'Feeling overwhelmed' },
 } as const
 

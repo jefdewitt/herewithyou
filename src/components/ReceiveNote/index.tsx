@@ -12,7 +12,7 @@ import Link from 'next/link'
 import React, { useEffect, useId, useRef, useState } from 'react'
 
 /** Must match the `hwy-letter-out` duration in styles.css. */
-const LETTER_EXIT_MS = 180
+const LETTER_EXIT_MS = 220
 
 /** Shows a note straight away. Choosing a topic is there for people who want it. */
 export function ReceiveNote() {
@@ -22,6 +22,8 @@ export function ReceiveNote() {
   const [selectedTopic, setSelectedTopic] = useState<null | string>(null)
   const [message, setMessage] = useState('')
   const [isLeaving, setIsLeaving] = useState(false)
+  /** Only the first note waits a beat before it appears. */
+  const [hasSwapped, setHasSwapped] = useState(false)
   const letterRef = useRef<HTMLElement>(null)
   const shouldFocusLetterRef = useRef(false)
   const exitTimerRef = useRef<null | ReturnType<typeof setTimeout>>(null)
@@ -63,6 +65,7 @@ export function ReceiveNote() {
     const finish = () => {
       exitTimerRef.current = null
       shouldFocusLetterRef.current = true
+      setHasSwapped(true)
       setIsLeaving(false)
       setMessage(nextMessage)
       setReadNotes(notes)
@@ -128,6 +131,7 @@ export function ReceiveNote() {
       {note ? (
         <Letter
           aria-label="A note from a stranger"
+          data-first={hasSwapped ? undefined : ''}
           isLeaving={isLeaving}
           key={note.id}
           note={note}

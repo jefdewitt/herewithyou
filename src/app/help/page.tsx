@@ -4,7 +4,7 @@ import Link from 'next/link'
 import React from 'react'
 
 export const metadata: Metadata = {
-  title: 'Need immediate help? · Here With You',
+  title: 'Free, 24/7 support · Here With You',
 }
 
 export default function HelpPage() {
