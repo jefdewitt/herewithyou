@@ -1,3 +1,4 @@
+import { Pocket } from '@/components/Pocket'
 import Link from 'next/link'
 import React from 'react'
 
@@ -22,6 +23,7 @@ export function SiteHeader() {
           Rooted in recovery. Open to anyone having a hard time.
         </p>
       </div>
+      <Pocket />
     </header>
   )
 }

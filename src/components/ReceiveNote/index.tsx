@@ -2,6 +2,7 @@
 
 import type { Note } from '@/notes/types'
 
+import { HelpedNote } from '@/components/HelpedNote'
 import { Letter, LetterPlaceholder } from '@/components/Letter'
 import { SendNote } from '@/components/SendNote'
 import { TopicSelector } from '@/components/TopicSelector'
@@ -145,7 +146,12 @@ export function ReceiveNote() {
         <p className="hwy-letter-message" role="status">
           {message}
         </p>
-        {note && <SendNote key={note.id} note={note} />}
+        {note && (
+          <div className="hwy-letter-tools">
+            <SendNote key={`send-${note.id}`} note={note} />
+            <HelpedNote key={`helped-${note.id}`} note={note} />
+          </div>
+        )}
       </div>
       <div className="hwy-actions">
         <button className="hwy-button hwy-button--primary" onClick={readAnother} type="button">
