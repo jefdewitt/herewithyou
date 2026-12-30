@@ -6,12 +6,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const NOTE_ID = '00000000-0000-4000-8000-0000000000aa'
 
+let cookieOptions: { secure?: boolean } | undefined
 const { cookieJar } = vi.hoisted(() => ({ cookieJar: new Map<string, string>() }))
 
 vi.mock('next/headers', () => ({
+  headers: async () => new Headers({ 'x-forwarded-proto': 'https' }),
   cookies: async () => ({
     getAll: () => [...cookieJar].map(([name, value]) => ({ name, value })),
-    set: (name: string, value: string) => cookieJar.set(name, value),
+    set: (name: string, value: string, options: { secure?: boolean }) => {
+      cookieOptions = options
+      cookieJar.set(name, value)
+    },
   }),
 }))
 vi.mock('next/server', () => ({ connection: async () => {} }))
@@ -26,6 +31,8 @@ vi.mock('next/navigation', () => ({
 let databaseCalls: { body: unknown; name: string }[]
 let account: { app_metadata: object; factors?: object[]; id: string } | null
 let databaseAnswer: () => Response
+/** What Supabase answers to a password. `null` means it's refused. */
+let sessionResponse: null | object
 
 const encode = (value: object) => Buffer.from(JSON.stringify(value)).toString('base64url')
 
@@ -52,6 +59,7 @@ beforeEach(() => {
   databaseCalls = []
   account = null
   databaseAnswer = () => new Response(null, { status: 204 })
+  sessionResponse = null
   vi.stubEnv('SUPABASE_URL', 'http://database.test')
   vi.stubEnv('SUPABASE_PUBLISHABLE_KEY', 'sb_publishable_test')
   vi.spyOn(console, 'error').mockImplementation(() => {})
@@ -62,6 +70,10 @@ beforeEach(() => {
       return account
         ? Response.json(account)
         : Response.json({ code: 'bad_jwt', msg: 'invalid' }, { status: 403 })
+    }
+
+    if (url.includes('/auth/v1/token') && sessionResponse) {
+      return Response.json(sessionResponse)
     }
 
     if (url.includes('/rest/v1/rpc/')) {
@@ -143,6 +155,20 @@ it('says so when nothing was changed, and explains only our own errors', async (
   const { error } = await publish()
   expect(error).toContain('Nothing was changed')
   expect(error).not.toContain('internal')
+})
+
+it('keeps the session cookie to https on the real site', async () => {
+  signInAs({ aal: 'aal1', role: 'moderator' })
+  sessionResponse = JSON.parse(
+    Buffer.from(cookieJar.get('hwy-admin')!.slice('base64-'.length), 'base64url').toString(),
+  )
+  cookieJar.clear()
+
+  await expect(signIn({}, form({ email: 'a@example.test', password: 'x' }))).rejects.toThrow(
+    'redirect /admin/mfa',
+  )
+  expect(cookieJar.has('hwy-admin')).toBe(true)
+  expect(cookieOptions?.secure).toBe(true)
 })
 
 it('gives nothing away when sign-in fails', async () => {

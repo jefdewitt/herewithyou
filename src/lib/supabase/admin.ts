@@ -3,7 +3,7 @@ import 'server-only'
 import type { CookieMethodsServer, CookieOptionsWithName } from '@supabase/ssr'
 
 import { createServerClient } from '@supabase/ssr'
-import { cookies } from 'next/headers'
+import { cookies, headers } from 'next/headers'
 
 export const SESSION_COOKIE = 'hwy-admin'
 
@@ -13,7 +13,6 @@ const cookieOptions: CookieOptionsWithName = {
   // Never sent with public pages.
   path: '/admin',
   sameSite: 'strict',
-  secure: process.env.NODE_ENV === 'production',
 }
 
 export function isSupabaseSetUp(): boolean {
@@ -21,7 +20,17 @@ export function isSupabaseSetUp(): boolean {
 }
 
 /** Acts as whoever is signed in, with only the permissions the database gives them. */
-export function createSessionClient({ cookieMethods }: { cookieMethods: CookieMethodsServer }) {
+/**
+ * `isSecure` keeps the cookie to https. It follows the request, because some browsers, Safari
+ * among them, refuse secure cookies on plain http://localhost, which would stop local sign-in.
+ */
+export function createSessionClient({
+  cookieMethods,
+  isSecure,
+}: {
+  cookieMethods: CookieMethodsServer
+  isSecure: boolean
+}) {
   const key = process.env.SUPABASE_PUBLISHABLE_KEY
   const url = process.env.SUPABASE_URL
 
@@ -29,14 +38,19 @@ export function createSessionClient({ cookieMethods }: { cookieMethods: CookieMe
     throw new Error('Supabase is not set up. See .env.example')
   }
 
-  return createServerClient(url, key, { cookieOptions, cookies: cookieMethods })
+  return createServerClient(url, key, {
+    cookieOptions: { ...cookieOptions, secure: isSecure },
+    cookies: cookieMethods,
+  })
 }
 
 /** For pages and Server Actions under `/admin`. */
 export async function createAdminClient() {
   const cookieStore = await cookies()
+  const isSecure = (await headers()).get('x-forwarded-proto') === 'https'
 
   return createSessionClient({
+    isSecure,
     cookieMethods: {
       getAll: () => cookieStore.getAll(),
       setAll: (cookiesToSet) => {

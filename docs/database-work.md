@@ -64,6 +64,7 @@ The reasoning is in the [approved plan](plans/mvp-database.md).
 | Dec 20, 2026 | Jef's signed note stays exactly as it is. "— Jef" moves to its author-context line |
 | Dec 20, 2026 | A filled-in honeypot holds the note instead of dropping it, since autofill can trip it |
 | Dec 20, 2026 | Nothing is published automatically, however long it waits |
+| Dec 30, 2026 | Launch read-only first. Leaving notes shows "coming soon" and the database waits for a later release |
 
 ## Known limits and notes
 
@@ -72,5 +73,8 @@ The reasoning is in the [approved plan](plans/mvp-database.md).
 - The existing notes are loaded directly, so they skip screening and have no flags. Read each one before approving it.
 - Anyone with the moderator's password could set up the second factor before they do. Set it up as soon as the account exists.
 - Opening the dashboard also deletes expired records.
+- The admin pages answer 404 until `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` are set.
+- The session cookie is secure-only on https. It's left off over plain http, because Safari drops secure cookies on http://localhost.
+- To open leaving notes again, put `LeaveNoteForm` back on `src/app/leave/page.tsx` and connect it to `POST /api/notes`.
 - `published_categories()` was added after the plan, so the topic list can show only topics with notes.
 - Vitest is on version 4, because version 5 needs newer Node typings than this project uses. Installing it hit a bug in npm 10, which `npm install --legacy-peer-deps` gets around. A normal `npm ci` works.
