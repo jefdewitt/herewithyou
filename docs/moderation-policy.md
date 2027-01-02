@@ -26,7 +26,9 @@ A note doesn't need to be polished, cheerful or spelled correctly. Swearing is f
 - Instructions for detox or withdrawal. **Stopping alcohol or some drugs suddenly can be fatal**
 - Telling people to stop prescribed medication, or that they don't need treatment
 - Shaming people for addiction or relapse
-- Graphic detail about injury, death, drug use or suicide methods
+- Lingering or gratuitous detail about injury, death or drug use. A brief, honest line about
+  what happened is fine when it serves the story
+- Any detail about suicide or self-harm methods
 - Asking for contact, money or meetings
 - Advertising
 - Harassment, threats or slurs

@@ -16,7 +16,7 @@ export function formatNoteForSending({
     .trim()
 
   return [
-    'I read this note from a stranger and wanted you to have it.',
+    'I read this note from someone and wanted you to have it.',
     body,
     note.signature && `— ${note.signature}`,
     note.authorContext,

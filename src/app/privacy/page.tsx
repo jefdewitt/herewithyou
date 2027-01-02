@@ -55,7 +55,7 @@ export default function PrivacyPage() {
           give instructions for detox or withdrawal, or tell someone to stop their medication.
           Stopping alcohol or some drugs suddenly can be dangerous
         </li>
-        <li>describe injury, drug use or ways of self-harm in graphic detail</li>
+        <li>dwell on injury, death or drug use in graphic detail, or describe any way of self-harm</li>
         <li>shame anyone, or advertise, ask for anything, or harass</li>
         <li>weren’t written by you, such as notes written by AI</li>
       </ul>
