@@ -169,7 +169,7 @@ export function ReceiveNote() {
     <>
       {note ? (
         <Letter
-          aria-label="A note from a stranger"
+          aria-label="A note from someone"
           data-first={hasSwapped ? undefined : ''}
           isLeaving={isLeaving}
           key={note.id}

@@ -19,7 +19,8 @@ export function SendNote({ note }: { note: Note }) {
 
     if (typeof navigator.share === 'function') {
       try {
-        await navigator.share({ text, title: SEND_SUBJECT })
+        // No title: some apps, such as Messages, glue it onto the first line with no space.
+        await navigator.share({ text })
         return
       } catch (error) {
         // Closing the share sheet is a choice, not a failure.
