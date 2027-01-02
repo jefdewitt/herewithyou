@@ -50,6 +50,9 @@ export default function HereWithYouLayout({ children }: { children: React.ReactN
             <Link className="hwy-footer__link" href="/why">
               Why this exists
             </Link>
+            <Link className="hwy-footer__link" href="/privacy">
+              How notes are handled
+            </Link>
           </footer>
         </div>
       </body>

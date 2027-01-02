@@ -7,11 +7,12 @@
  */
 import { useMemo, useSyncExternalStore } from 'react'
 
+import { MAX_POCKET_NOTES } from './limits'
+
+export { MAX_POCKET_NOTES }
+
 const pocketKey = 'hwy:pocket'
 const changeEvent = 'hwy:pocket-change'
-
-/** Plenty for anyone, and keeps the list from growing without end. */
-export const MAX_POCKET_NOTES = 100
 
 /** Reads the stored list, ignoring anything that isn't a list of ids. Newest first. */
 export function parsePocketNoteIds(raw: null | string): string[] {

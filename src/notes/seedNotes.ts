@@ -7,10 +7,8 @@ type SeedNote = Pick<Note, 'authorContext' | 'body' | 'signature' | 'topic'> & {
   isSynthetic?: boolean
 }
 
-const seedCreatedAt = '2026-01-01T00:00:00.000Z'
-
 /**
- * Notes that ship with the prototype. To add one, add an entry with its topic, body, and optional
+ * Notes that ship with the site, and the fallback when the database is down. To add one, add an entry with its topic, body, and optional
  * `authorContext`, in the writer's own words. Mark AI-written notes with `isSynthetic: true`, which keeps them off the site.
  */
 const seedNoteContent: SeedNote[] = [
@@ -177,7 +175,6 @@ export const seedNotes: Note[] = seedNoteContent
       id: `seed-${index + 1}`,
       authorContext,
       body,
-      createdAt: seedCreatedAt,
       signature,
       source: 'seed' as const,
       topic,

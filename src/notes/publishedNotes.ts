@@ -45,3 +45,22 @@ export async function getPublishedTopics(): Promise<string[]> {
 
   return (data ?? []).map(({ category }: { category: string }) => category)
 }
+
+/** The published notes among `ids`. The database's access rules hide every other note. */
+export async function getPublishedNotesByIds(ids: string[]): Promise<PublishedNote[]> {
+  const { data, error } = await createPublicClient()
+    .from('notes')
+    .select('id, body, author_context, category')
+    .in('id', ids)
+
+  if (error) {
+    throw new Error(`Couldn't read notes: ${error.message}`)
+  }
+
+  return (data ?? []).map((row) => ({
+    authorContext: row.author_context,
+    body: row.body,
+    id: row.id,
+    topic: row.category,
+  }))
+}

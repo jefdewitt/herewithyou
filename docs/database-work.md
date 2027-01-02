@@ -3,17 +3,18 @@
 A running list for the notes database, submissions and moderation. Update it with every change.
 The reasoning is in the [approved plan](plans/mvp-database.md).
 
-**Last updated:** December 20, 2026
+**Last updated:** December 31, 2026
 
-**Right now:** notes can be sent in, screened, reviewed and published, all tested on this computer against a stand-in for Supabase. No Supabase project exists. The site's own pages don't use any of it yet: the form still saves to the browser, and readers still see the notes kept in code.
+**Right now:** the site is live read-only. The form, reading page, pocket and reports are connected to the database and tested against a stand-in for Supabase. They switch on when the four keys are added in Vercel. Until then the site shows the notes in code and "coming soon" for leaving a note.
 
-**Next:** create the Supabase project, then connect the form and the reading page.
+**Next:** Jef creates the Supabase project ([setup steps](setup-database.md)), then we test against it before adding the keys in Vercel.
 
 ## Waiting on Jef
 
-- [ ] **Existing notes:** Jef approved all 7 for publication, and wrote or proofread each one. Still open: were any of the proofread ones drafted by AI? The site tells readers a stranger wrote these from experience.
+- [x] **Existing notes:** Jef approved all 7, and none were drafted by AI.
 - [ ] **Read the [moderation policy](moderation-policy.md)** and change anything that doesn't sound right.
-- [ ] **Supabase:** create a free project. We're ready for it now. Turn on two-factor sign-in for the Supabase, Vercel and GitHub accounts.
+- [ ] **Approve the wording** of [How notes are handled](../src/app/privacy/page.tsx) (privacy notice and guidelines), the checkbox on the form and the crisis message.
+- [ ] **Supabase:** steps 1–6 of [setting up the database](setup-database.md). Step 7, the Vercel keys, comes after we've tested against the project.
 
 ## Phase 1: Database foundation
 
@@ -31,21 +32,21 @@ The reasoning is in the [approved plan](plans/mvp-database.md).
 - [x] Screening rules and tests, for the note and the author context
 - [x] `docs/moderation-policy.md`
 - [x] `POST /api/notes`: size limit, honeypot, rate limits, duplicates
-- [ ] Connect the form to the endpoint: acknowledgment that notes may be shown publicly, new confirmation, help when a note suggests a crisis
+- [x] Connect the form to the endpoint: acknowledgment that notes may be shown publicly, new confirmation, help when a note suggests a crisis
 - [x] Save "Something else" as `other`
 - [x] Moderator sign-in with a required second factor
 - [x] `/admin/moderation`: queue, actions with confirmation, pages
 - [ ] Approve the existing notes in the dashboard
-- [ ] Switch the site to the database, with a few of Jef's own notes in code for when it's unavailable
-- [ ] Delete the AI-written notes from the source
-- [ ] Remove the "this is a test" wording, only once notes really are sent
+- [x] Switch the site to the database, with Jef's 7 notes in code for when it's unavailable or has nothing published
+- [ ] Delete the AI-written notes from the source _(hidden already; deleting them renumbers the notes in code, which would break pockets that hold them, so it waits until readers use database notes)_
+- [x] Remove the "this is a test" wording. The form only appears once the keys are set, so notes really are sent
 
 ## Phase 3: Public safety
 
-- [ ] "Report this note" and `POST /api/reports`
+- [x] "Report this note" and `POST /api/reports`, for database notes only
 - [x] Withdraw notes and resolve reports from the dashboard
 - [ ] Extend the help page: recovery communities, emergency care, international visitors. Check every resource against its official source
-- [ ] Privacy notice and submission guidelines
+- [x] Privacy notice and submission guidelines, at `/privacy` _(wording waiting on Jef)_
 - [ ] Finish the security and moderation tests from the spec
 
 ## Phase 4: Deployment
@@ -65,6 +66,8 @@ The reasoning is in the [approved plan](plans/mvp-database.md).
 | Dec 20, 2026 | A filled-in honeypot holds the note instead of dropping it, since autofill can trip it |
 | Dec 20, 2026 | Nothing is published automatically, however long it waits |
 | Dec 30, 2026 | Launch read-only first. Leaving notes shows "coming soon" and the database waits for a later release |
+| Dec 31, 2026 | Jef reads every note. Limits: 2 notes a day per network, 50 a day across the site |
+| Dec 31, 2026 | "This helped me" saves to a private pocket in the browser. No counts, nothing sent |
 
 ## Known limits and notes
 
@@ -73,8 +76,10 @@ The reasoning is in the [approved plan](plans/mvp-database.md).
 - The existing notes are loaded directly, so they skip screening and have no flags. Read each one before approving it.
 - Anyone with the moderator's password could set up the second factor before they do. Set it up as soon as the account exists.
 - Opening the dashboard also deletes expired records.
-- The admin pages answer 404 until `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` are set.
+- The admin pages answer 404 until `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` are set. The form appears only when all four keys are set.
+- Reading asks the database first. If it fails or has nothing published, the rest of the visit uses the notes in code.
+- Pockets store note ids only. Database notes are looked up each time, so a withdrawn note leaves every pocket at once. If the database can't be reached, the pocket leaves its database notes out rather than risk showing a withdrawn one.
+- Notes in code can't be reported: they're Jef's. Reports are for database notes.
 - The session cookie is secure-only on https. It's left off over plain http, because Safari drops secure cookies on http://localhost.
-- To open leaving notes again, put `LeaveNoteForm` back on `src/app/leave/page.tsx` and connect it to `POST /api/notes`.
 - `published_categories()` was added after the plan, so the topic list can show only topics with notes.
 - Vitest is on version 4, because version 5 needs newer Node typings than this project uses. Installing it hit a bug in npm 10, which `npm install --legacy-peer-deps` gets around. A normal `npm ci` works.

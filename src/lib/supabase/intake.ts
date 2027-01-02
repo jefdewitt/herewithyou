@@ -13,3 +13,13 @@ export function createIntakeClient() {
     url: process.env.SUPABASE_URL,
   })
 }
+
+/** True once every key for taking notes is set. Until then, the site says note-leaving is coming. */
+export function isIntakeSetUp(): boolean {
+  return Boolean(
+    process.env.SUPABASE_URL &&
+      process.env.SUPABASE_PUBLISHABLE_KEY &&
+      process.env.SUPABASE_SECRET_KEY &&
+      process.env.RATE_LIMIT_SECRET,
+  )
+}

@@ -9,5 +9,10 @@ export default defineConfig({
       'server-only': fileURLToPath(new URL('./tests/stubs/server-only.ts', import.meta.url)),
     },
   },
-  test: { environment: 'node', include: ['src/**/*.test.ts', 'tests/**/*.test.ts'] },
+  test: {
+    environment: 'node',
+    include: ['src/**/*.test.ts', 'tests/**/*.test.ts'],
+    // Each database test starts its own Postgres, which is slow when they all run at once.
+    testTimeout: 20_000,
+  },
 })

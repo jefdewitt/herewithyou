@@ -1,17 +1,24 @@
 import type { Metadata } from 'next'
 
+import { LeaveNoteForm } from '@/components/LeaveNoteForm'
+import { isIntakeSetUp } from '@/lib/supabase/intake'
 import Link from 'next/link'
+import { connection } from 'next/server'
 import React from 'react'
 
 export const metadata: Metadata = {
   title: 'Leave a note · Here With You',
 }
 
-/**
- * Leaving notes waits until every note can be read by a person before it's shared.
- * The form is in `@/components/LeaveNoteForm`, ready to come back once that's in place.
- */
-export default function LeavePage() {
+/** The form, once the database is connected. Until then, a short "coming soon". */
+export default async function LeavePage() {
+  // Decided per request, so adding the keys in Vercel switches it on.
+  await connection()
+
+  if (isIntakeSetUp()) {
+    return <LeaveNoteForm />
+  }
+
   return (
     <section className="hwy-help">
       <h1 className="hwy-heading">Leaving a note is coming soon</h1>

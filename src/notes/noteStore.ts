@@ -1,19 +1,15 @@
 /**
- * Prototype note persistence backed by localStorage.
- *
- * Everything outside this module talks to notes through `getNextNote` and `addNote`,
- * so this file can later be swapped for a server-side database without touching the UI.
+ * The notes that ship with the site, used when the database can't be reached or has nothing
+ * published. Remembers recently shown notes in localStorage to avoid repeats.
  */
 import type { Note } from './types'
-import type { Submission } from './validateSubmission'
 
 import { seedNotes } from './seedNotes'
 
-const localNotesKey = 'hwy:local-notes'
 const recentlyShownKey = 'hwy:recently-shown'
 
 export function getAllNotes(): Note[] {
-  return [...seedNotes, ...readJSON<Note[]>({ fallback: [], key: localNotesKey })]
+  return seedNotes
 }
 
 /**
@@ -34,32 +30,6 @@ export function getNextNote(topic: string | 'anything', currentNoteId?: string):
   const pool = [candidates, otherNotes, topicNotes].find((notes) => notes.length > 0) ?? []
   const note = pool[Math.floor(Math.random() * pool.length)]!
 
-  markRecentlyShown({ id: note.id })
-
-  return note
-}
-
-/**
- * Saves a note so it can be received by the next reader.
- *
- * TODO(before launch): anonymous public submissions MUST go through server-side moderation
- * (automated screening plus human review) before any other person can receive them.
- * This prototype only stores notes in the writer's own browser and does basic client-side checks.
- */
-export function addNote({ authorContext, body, topic }: Submission): Note {
-  const note: Note = {
-    id: `local-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
-    authorContext: authorContext ?? undefined,
-    body,
-    createdAt: new Date().toISOString(),
-    source: 'local',
-    topic,
-  }
-
-  const localNotes = readJSON<Note[]>({ fallback: [], key: localNotesKey })
-
-  writeJSON({ key: localNotesKey, value: [...localNotes, note] })
-  // Don't hand writers their own note on their very next read; it joins the rotation after that.
   markRecentlyShown({ id: note.id })
 
   return note
@@ -86,6 +56,6 @@ function writeJSON({ key, value }: { key: string; value: unknown }): void {
   try {
     window.localStorage.setItem(key, JSON.stringify(value))
   } catch {
-    // Storage can be unavailable (private mode, quota). The prototype degrades to seed notes only.
+    // Storage can be unavailable (private mode, quota). Repeats just become more likely.
   }
 }

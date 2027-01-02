@@ -4,10 +4,11 @@ import type { Note } from '@/notes/types'
 
 import { HelpedNote } from '@/components/HelpedNote'
 import { Letter, LetterPlaceholder } from '@/components/Letter'
+import { ReportNote } from '@/components/ReportNote'
 import { SendNote } from '@/components/SendNote'
 import { TopicSelector } from '@/components/TopicSelector'
-import { getNextNote } from '@/notes/noteStore'
-import { readableTopics } from '@/notes/seedNotes'
+import { getNextNote, getReadableTopics } from '@/notes/readNotes'
+import { readableTopics as shippedTopics } from '@/notes/seedNotes'
 import { getTopicLabel, TOPIC_ANYTHING } from '@/topics/config'
 import Link from 'next/link'
 import React, { useEffect, useId, useRef, useState } from 'react'
@@ -25,19 +26,36 @@ export function ReceiveNote() {
   const [isLeaving, setIsLeaving] = useState(false)
   /** Only the first note waits a beat before it appears. */
   const [hasSwapped, setHasSwapped] = useState(false)
+  const [topics, setTopics] = useState<string[]>(shippedTopics)
   const letterRef = useRef<HTMLElement>(null)
   const shouldFocusLetterRef = useRef(false)
   const exitTimerRef = useRef<null | ReturnType<typeof setTimeout>>(null)
+  /** Set while the next note is on its way, so a second click doesn't fetch another. */
+  const isFetchingRef = useRef(false)
   const promptId = useId()
 
   const note = readNotes.at(-1)
   const hasPreviousNote = readNotes.length > 1
 
   useEffect(() => {
+    let isCurrent = true
+
     // The first note is always about sobriety, since that's who Here With You is for first.
-    // Random and localStorage-backed, so it can't run during prerendering.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setReadNotes([getNextNote('sobriety')])
+    // Random, so it can't be chosen during prerendering.
+    void getNextNote({ topic: 'sobriety' }).then((firstNote) => {
+      if (isCurrent) {
+        setReadNotes([firstNote])
+      }
+    })
+    void getReadableTopics().then((readable) => {
+      if (isCurrent) {
+        setTopics(readable)
+      }
+    })
+
+    return () => {
+      isCurrent = false
+    }
   }, [])
 
   useEffect(() => {
@@ -81,43 +99,63 @@ export function ReceiveNote() {
     exitTimerRef.current = setTimeout(finish, LETTER_EXIT_MS)
   }
 
-  const readAnother = () => {
-    if (!note || exitTimerRef.current) {
+  /** Runs `action` unless a note is already on its way or leaving. */
+  const whenIdle = async (action: () => Promise<void>) => {
+    if (!note || exitTimerRef.current || isFetchingRef.current) {
       return
     }
 
-    const nextNote = getNextNote(selectedTopic ?? TOPIC_ANYTHING, note.id)
+    isFetchingRef.current = true
 
-    if (nextNote.id !== note.id) {
-      swapLetter({ notes: [...readNotes, nextNote] })
-      return
+    try {
+      await action()
+    } finally {
+      isFetchingRef.current = false
     }
+  }
 
-    // The topic has nothing else to read, so carry on with the others instead of stopping here.
-    setSelectedTopic(null)
-    swapLetter({
-      message: `That’s the only note under “${getTopicLabel(note.topic)}” so far, so here’s one about something else.`,
-      notes: [...readNotes, getNextNote(TOPIC_ANYTHING, note.id)],
+  const fetchNote = (topic: string) =>
+    getNextNote({ currentNoteId: note?.id, shownIds: readNotes.map(({ id }) => id), topic })
+
+  const readAnother = () =>
+    whenIdle(async () => {
+      if (!note) {
+        return
+      }
+
+      const nextNote = await fetchNote(selectedTopic ?? TOPIC_ANYTHING)
+
+      if (nextNote.id !== note.id) {
+        swapLetter({ notes: [...readNotes, nextNote] })
+        return
+      }
+
+      // The topic has nothing else to read, so carry on with the others instead of stopping here.
+      setSelectedTopic(null)
+      swapLetter({
+        message: `That’s the only note under “${getTopicLabel(note.topic)}” so far, so here’s one about something else.`,
+        notes: [...readNotes, await fetchNote(TOPIC_ANYTHING)],
+      })
     })
-  }
 
-  const chooseTopic = (topic: string) => {
-    if (!note || exitTimerRef.current) {
-      return
-    }
+  const chooseTopic = (topic: string) =>
+    whenIdle(async () => {
+      if (!note) {
+        return
+      }
 
-    const nextNote = getNextNote(topic, note.id)
+      setSelectedTopic(topic)
 
-    setSelectedTopic(topic)
+      const nextNote = await fetchNote(topic)
 
-    if (nextNote.id === note.id) {
-      setMessage(`This is the only note under “${getTopicLabel(topic)}” so far.`)
-      focusLetter(letterRef.current)
-      return
-    }
+      if (nextNote.id === note.id) {
+        setMessage(`This is the only note under “${getTopicLabel(topic)}” so far.`)
+        focusLetter(letterRef.current)
+        return
+      }
 
-    swapLetter({ notes: [...readNotes, nextNote] })
-  }
+      swapLetter({ notes: [...readNotes, nextNote] })
+    })
 
   const goBack = () => {
     if (exitTimerRef.current) {
@@ -152,6 +190,7 @@ export function ReceiveNote() {
             <HelpedNote key={`helped-${note.id}`} note={note} />
           </div>
         )}
+        {note && <ReportNote key={`report-${note.id}`} note={note} />}
       </div>
       <div className="hwy-actions">
         <button className="hwy-button hwy-button--primary" onClick={readAnother} type="button">
@@ -175,7 +214,7 @@ export function ReceiveNote() {
           labelledBy={promptId}
           onSelect={chooseTopic}
           selectedTopic={selectedTopic}
-          topics={readableTopics}
+          topics={topics}
         />
       </details>
     </>

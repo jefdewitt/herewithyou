@@ -1,5 +1,6 @@
 import { GET as readNote } from '@/app/api/notes/next/route'
 import { POST } from '@/app/api/notes/route'
+import { NOTES_PER_DAY } from '@/notes/limits'
 import { NextRequest } from 'next/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -145,12 +146,12 @@ it('limits one network and leaves others alone', async () => {
     (await send({ body: `${BODY} Number ${number}` }, { 'x-forwarded-for': address })).status
 
   // Addresses in one IPv6 network count together.
-  for (let number = 1; number <= 10; number++) {
+  for (let number = 1; number <= NOTES_PER_DAY; number++) {
     expect(await sendFrom(number, `2001:db8:1:2::${number}`)).toBe(201)
   }
 
-  expect(await sendFrom(11, '2001:db8:1:2:ffff::1')).toBe(429)
-  expect(await sendFrom(12, '2001:db8:1:3::1')).toBe(201)
+  expect(await sendFrom(NOTES_PER_DAY + 1, '2001:db8:1:2:ffff::1')).toBe(429)
+  expect(await sendFrom(NOTES_PER_DAY + 2, '2001:db8:1:3::1')).toBe(201)
 })
 
 it('never stores the address', async () => {

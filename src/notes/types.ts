@@ -1,9 +1,11 @@
 export type Note = {
   body: string
-  createdAt: string
   id: string
-  /** `seed` notes ship with the prototype; `local` notes were written in this browser. */
-  source: 'local' | 'seed'
+  /**
+   * `published` notes come from the database. `seed` notes ship with the site, as the fallback.
+   * `local` notes were written in this browser by the old test version.
+   */
+  source: 'local' | 'published' | 'seed'
   /** Topic this note belongs to */
   topic: string
   /**

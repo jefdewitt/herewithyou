@@ -75,7 +75,7 @@ export async function POST(request: Request) {
 
     if (result === 'rate_limited') {
       return respond({
-        error: 'We can’t take more notes from this connection right now. Please try again later.',
+        error: 'We can’t take any more notes today. Thank you for wanting to. Please come back tomorrow.',
         showHelp,
         status: 429,
       })

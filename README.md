@@ -22,7 +22,9 @@ npm run build    # production build
 | Styles | `src/app/styles.css` |
 | Components | `src/components/` |
 | Seed notes | `src/notes/seedNotes.ts` |
-| Reading, saving and validating notes | `src/notes/noteStore.ts` |
+| Reading notes (database, then notes in code) | `src/notes/readNotes.ts` |
+| Validating notes | `src/notes/validateSubmission.ts` |
+| The reader's pocket | `src/notes/pocket.ts` |
 | Topics | `src/topics/config.ts` |
 | Moderation dashboard | `src/app/admin/`, `src/admin/` |
 | Screening rules | `src/moderation/rules.ts` |
@@ -30,6 +32,7 @@ npm run build    # production build
 | Limits on length and rate | `src/notes/limits.ts` |
 | Database schema and access rules | `supabase/migrations/` |
 | Database progress | `docs/database-work.md` |
+| Setting up the database | `docs/setup-database.md` |
 | What's next | `FUTURE_WORK.md` |
 | History of the first three iterations | `docs/iterations/` (file paths refer to the original repo) |
 

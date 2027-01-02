@@ -9,10 +9,20 @@ export const AUTHOR_CONTEXT_MAX_LENGTH = 120
 export const MAX_REQUEST_BYTES = 16 * 1024
 
 /**
- * One network can be a whole treatment center or meeting, so these are looser than they would be
- * for one person.
+ * Per network, while Jef reads every note by hand. Two rather than one: a network can be a whole
+ * treatment center or phone carrier, and it leaves room to try again after a regretted note.
  */
-export const NOTES_PER_HOUR = 10
-export const NOTES_PER_DAY = 20
-/** Across everyone. Keeps a flood from burying the review queue. */
-export const NOTES_PER_DAY_SITE = 200
+export const NOTES_PER_HOUR = 2
+export const NOTES_PER_DAY = 2
+/** Across everyone. Caps a day's review at what one person can read. */
+export const NOTES_PER_DAY_SITE = 50
+
+/** Notes one reader can keep in their pocket. Plenty, and the list can't grow without end. */
+export const MAX_POCKET_NOTES = 100
+
+/** A report's optional explanation, in characters. The database enforces it too. */
+export const REPORT_DETAILS_MAX_LENGTH = 500
+/** Reports per network. Enough to flag several bad notes, not to flood the queue. */
+export const REPORTS_PER_HOUR = 5
+/** Reports across everyone in a day. */
+export const REPORTS_PER_DAY_SITE = 100
