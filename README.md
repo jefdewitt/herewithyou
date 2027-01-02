@@ -33,6 +33,7 @@ npm run build    # production build
 | Database schema and access rules | `supabase/migrations/` |
 | Database progress | `docs/database-work.md` |
 | Setting up the database | `docs/setup-database.md` |
+| Adding notes of your own | `docs/adding-notes.md` |
 | What's next | `FUTURE_WORK.md` |
 | History of the first three iterations | `docs/iterations/` (file paths refer to the original repo) |
 
